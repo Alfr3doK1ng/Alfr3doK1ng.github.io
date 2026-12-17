@@ -1,13 +1,16 @@
-# alfredcodes.icu — Preprint
+# alfredcodes.icu — Poster
 
-Personal site of Hanzhe "Alfred" Long, set as a working paper: *Generative Agents, from Training to Taste*. A title
-block and abstract, then numbered sections (§1 Evals, §2 Training, §3 Agents, §4 Films, §5 Quant), related work with a
-real reference list, a career appendix and a correspondence line. Figures carry the argument: an interactive diagram of
-the eval loop, the AOI result, the shipped systems as a table, and the films as playable panels.
+Personal site of Hanzhe "Alfred" Long, set as a run of Swiss-style posters on a visible 12-column grid: a giant name
+sheet, then one sheet per pillar (Eval, Train, Agent, Research, Quant), the systems shipped at OpenArt, the films as
+pasted prints, a career timetable and a contact sheet. Display words are fitted to their grid boxes in script and fill
+in as each sheet scrolls into view.
 
-The art direction came from aesthetic search with [Taste Engine](https://tastelabs.com): research-lab and lab-report
-sites (white paper, serif text, mono metadata, fine rules, numbered figures and tables). We used their principles,
-not their designs, and the reference screenshots are third-party and not part of this repo.
+The first screen borrows the reel from an earlier design ("The cut"): a strip of the latest films under the name.
+Hover a cut and its loop plays full-bleed behind the name; click it to watch the whole film.
+
+The art direction came from aesthetic search with [Taste Engine](https://tastelabs.com) (Swiss and brutalist poster
+sites, editing timelines). We used their principles, not their designs, and the reference screenshots are third-party
+and not part of this repo.
 
 Static HTML/CSS/JS, no framework and no build step. GitHub Pages serves the repo root (`.nojekyll` turns Jekyll off);
 the custom domain is in `CNAME`.
@@ -24,21 +27,22 @@ Then open http://localhost:4173. The page uses an ES module, so it has to be ser
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | All content: title block, abstract, sections, figures, tables, references, appendix, player dialog |
-| `assets/css/site.css` | Paper layout, contents rail, sidenotes, figures and tables, player, responsive and reduced-motion rules |
-| `assets/js/site.js` | Reading progress and contents rail, citation previews in the margin, the Fig. 1 eval loop, film loops, the player |
-| `assets/media/` | Film encodes: `<id>.mp4` (720p full cut), `<id>-loop.mp4` (6 s silent loop), `<id>.jpg` (poster), plus `vfx-demo` |
-| `assets/img/` | Favicon and Open Graph image |
+| `index.html` | All content: name sheet and reel, statement, pillar sheets, shipped index, films, research, quant, career, contact, player dialog |
+| `assets/css/site.css` | Grid sheets, fitted display type, scroll wipe, the hero reel and its preview state, film prints, player, responsive rules |
+| `assets/js/site.js` | Fits words to the grid, scroll wipe, nav state, loops, the film player, and the hero reel preview |
+| `assets/media/` | Film encodes: `<id>.mp4` (720p full cut), `<id>-loop.mp4` (6 s silent loop), `<id>.jpg` (poster), plus the VFX demo |
+| `assets/img/` | Favicon, Open Graph image, one desk photo |
 
 ## Adding a film
 
 1. Encode a full cut, a 6 s silent loop and a poster into `assets/media/` as `<id>.mp4`, `<id>-loop.mp4` and `<id>.jpg`.
    Music videos made for songs we don't hold rights to are encoded with no audio track (`-an`) and labelled picture only.
-2. Copy a panel in Fig. 4 (§4 Films), update its caption and the index table under it, and the total running time.
+2. Add a print to the Films sheet (copy an `<a class="film">`, give it a layout class) and a clip to the hero reel
+   (`data-clip` must match the print's `data-film`). The player's order follows the prints.
 
 Only finished, released work goes on the site: nothing still in research or testing, and no internal numbers.
 
-## Accessibility and motion
+## Motion
 
-`prefers-reduced-motion` turns off the loops and the automatic stepping of Fig. 1. Everything is readable without
-JavaScript, and each film panel falls back to a plain link to its file.
+`prefers-reduced-motion` turns off the scroll wipe, the loops and the reel's background preview. Each print and each
+clip still opens the player.

@@ -1,347 +1,195 @@
-// Preprint — progressive enhancement only. The page reads fully without this file.
+// Poster — fits the display words to the grid, drives the scroll wipe, plays loops, runs the film player.
+const root = document.documentElement;
+root.classList.add('js');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const canHover = matchMedia('(hover: hover) and (pointer: fine)');
-const wideLayout = matchMedia('(min-width: 1000px)');
+/* ---------- 1. fit poster words to their grid boxes ---------- */
+const fits = [...document.querySelectorAll('[data-fit]')]
+  .sort((a, b) => (a.dataset.fit === 'h') - (b.dataset.fit === 'h')); // widths first, then verticals
 
-/* ------------------------------------------------------------------ *
- * 1. Contents: active section + per-section progress + running bar
- * ------------------------------------------------------------------ */
-function initProgress() {
-  const links = $$('[data-toc]');
-  const secs = links.map((a) => document.getElementById(a.dataset.toc)).filter(Boolean);
-  const pct = $('[data-toc-pct]');
-  const runbar = $('.runbar');
-  const runSec = $('[data-runbar-sec]');
-  const runFill = $('[data-runbar-fill]');
-  const titleBlock = $('.title-block');
-  const stamp = $('.stamp');
-  let ticking = false;
-
-  const label = (a) => {
-    const n = a.querySelector('.n').textContent.trim();
-    const t = a.querySelector('.t').textContent.trim();
-    return n && n !== '✉' ? (/\d/.test(n) ? `§${n} ${t}` : `${n}. ${t}`) : t;
-  };
-
-  function update() {
-    ticking = false;
-    const y = scrollY;
-    const vh = innerHeight;
-    const probe = y + vh * 0.32;
-    const docH = document.documentElement.scrollHeight - vh;
-    let active = -1;
-    secs.forEach((s, i) => {
-      const top = s.getBoundingClientRect().top + y;
-      const next = secs[i + 1] ? secs[i + 1].getBoundingClientRect().top + y : document.documentElement.scrollHeight;
-      const h = Math.max(1, next - top);
-      const p = Math.min(1, Math.max(0, (probe - top) / h));
-      const a = links[i];
-      a.querySelector('.bar i').style.transform = `scaleX(${p.toFixed(3)})`;
-      if (probe >= top) active = i;
-      a.classList.toggle('is-done', p >= 1);
-    });
-    if (y >= docH - 4) active = secs.length - 1;
-    links.forEach((a, i) => {
-      const on = i === active;
-      a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-    });
-    const total = docH > 0 ? Math.min(1, y / docH) : 0;
-    if (pct) pct.textContent = Math.round(total * 100);
-    if (runFill) runFill.style.transform = `scaleX(${total.toFixed(3)})`;
-    if (runSec) runSec.textContent = active >= 0 ? label(links[active]) : 'Title';
-    if (runbar && titleBlock) runbar.classList.toggle('is-on', titleBlock.getBoundingClientRect().bottom < 0);
-    if (stamp) stamp.style.opacity = y > vh * 0.6 ? '0' : '1';
-  }
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  update();
-}
-
-/* ------------------------------------------------------------------ *
- * 2. Citations: hover [n] to see the reference in the margin
- * ------------------------------------------------------------------ */
-function initCitations() {
-  const card = $('[data-cite-card]');
-  const paper = $('#paper');
-  if (!card || !paper) return;
-  let hideT;
-  let shownAt = 0;
-
-  function show(a) {
-    if (!wideLayout.matches) return;
-    const id = a.getAttribute('href').slice(1);
-    const ref = document.getElementById(id);
-    if (!ref) return;
-    clearTimeout(hideT);
-    const n = ref.querySelector('.ref-n').textContent;
-    card.innerHTML = `<span class="cc-n">${n} Reference</span>${ref.querySelector('.ref-b').innerHTML}`;
-    const pr = paper.getBoundingClientRect();
-    const ar = a.getBoundingClientRect();
-    card.style.top = `${Math.round(ar.top - pr.top - 8)}px`;
-    // If the citation already sits in the margin (rare), keep the card from overlapping it.
-    shownAt = scrollY;
-    card.classList.add('is-on');
-    $$('.cite.is-hot').forEach((c) => c.classList.remove('is-hot'));
-    a.classList.add('is-hot');
-  }
-  function hide() {
-    hideT = setTimeout(() => {
-      card.classList.remove('is-on');
-      $$('.cite.is-hot').forEach((c) => c.classList.remove('is-hot'));
-    }, 120);
-  }
-
-  $$('.cite').forEach((a) => {
-    a.addEventListener('mouseenter', () => show(a));
-    a.addEventListener('mouseleave', hide);
-    a.addEventListener('focus', () => show(a));
-    a.addEventListener('blur', hide);
-    a.addEventListener('click', () => {
-      const ref = document.getElementById(a.getAttribute('href').slice(1));
-      if (!ref) return;
-      ref.classList.remove('is-flash');
-      void ref.offsetWidth;
-      ref.classList.add('is-flash');
-      setTimeout(() => ref.classList.remove('is-flash'), 1800);
-    });
-  });
-  addEventListener('scroll', () => {
-    if (card.classList.contains('is-on') && Math.abs(scrollY - shownAt) > 80 && !document.activeElement?.classList.contains('cite')) hide();
-  }, { passive: true });
-}
-
-/* ------------------------------------------------------------------ *
- * 3. Fig. 1: the eval loop
- * ------------------------------------------------------------------ */
-function initLoop() {
-  const fig = $('[data-loop-fig]');
-  if (!fig) return;
-  const steps = $$('[data-step]', fig);
-  const nodes = $$('.node', fig);
-  const edges = $$('.edge', fig);
-  const status = $('[data-loop-status]', fig);
-  const ctrl = $('[data-loop-ctrl]', fig);
-  ctrl.hidden = false;
-
-  // Each stage lights its node and the edge(s) it hands off along.
-  const OUT = { 1: ['2'], 2: ['3'], 3: ['4'], 4: ['5'], 5: ['6', '5b'], 6: ['2b'] };
-  const EXTRA_NODES = { 5: ['5b'] };
-  let cur = 1;
-  let auto = null;
-  let touched = false;
-
-  function set(i, announce = true) {
-    cur = ((i - 1 + 6) % 6) + 1;
-    steps.forEach((li) => li.classList.toggle('is-on', +li.dataset.step === cur));
-    steps.forEach((li) => li.querySelector('button').setAttribute('aria-pressed', String(+li.dataset.step === cur)));
-    const litNodes = [String(cur), ...(EXTRA_NODES[cur] || [])];
-    nodes.forEach((g) => {
-      const on = litNodes.includes(g.dataset.node);
-      g.classList.toggle('is-on', on);
-    });
-    edges.forEach((e) => {
-      const on = OUT[cur].includes(e.dataset.edge);
-      e.classList.toggle('is-on', on);
-      const m = e.dataset.m || 'ah';
-      e.setAttribute('marker-end', on ? `url(#${m}-on)` : `url(#${m})`);
-    });
-    if (status && announce) status.textContent = `Stage ${cur} of 6: ${steps[cur - 1].querySelector('.st-t').textContent}`;
-  }
-  function stopAuto() { touched = true; clearInterval(auto); auto = null; }
-
-  steps.forEach((li) => {
-    const b = li.querySelector('button');
-    b.addEventListener('click', () => { stopAuto(); set(+li.dataset.step); });
-    li.addEventListener('mouseenter', () => { if (canHover.matches) { stopAuto(); set(+li.dataset.step); } });
-  });
-  nodes.forEach((g) => {
-    const n = +g.dataset.node;
-    if (!n) return;
-    g.addEventListener('mouseenter', () => { stopAuto(); set(n); });
-    g.addEventListener('click', () => { stopAuto(); set(n); });
-  });
-  $('[data-loop-prev]', fig).addEventListener('click', () => { stopAuto(); set(cur - 1); });
-  $('[data-loop-next]', fig).addEventListener('click', () => { stopAuto(); set(cur + 1); });
-  fig.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { if (e.target.closest('[data-steps]')) { e.preventDefault(); stopAuto(); set(cur + 1); steps[cur - 1].querySelector('button').focus(); } }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { if (e.target.closest('[data-steps]')) { e.preventDefault(); stopAuto(); set(cur - 1); steps[cur - 1].querySelector('button').focus(); } }
-  });
-
-  set(1, false);
-  status.textContent = 'Stage 1 of 6: Case bank';
-
-  // Gentle auto-advance while the figure is on screen, until the reader takes over.
-  if (!reduceMotion.matches && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => {
-      if (touched) return;
-      if (en.isIntersecting && !auto) auto = setInterval(() => set(cur + 1, false), 2600);
-      else if (!en.isIntersecting && auto) { clearInterval(auto); auto = null; }
-    }, { threshold: 0.45 }).observe(fig);
+function fitAll() {
+  for (const el of fits) {
+    if (!el.getClientRects().length) continue; // hidden at this breakpoint
+    const box = el.parentElement;
+    el.style.setProperty('--fs', '100px');
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const bw = box.clientWidth, bh = box.clientHeight;
+    if (!w || !h || !bw) continue;
+    const s = el.dataset.fit === 'h' ? Math.min(bh / h, bw / w) : bw / w;
+    el.style.setProperty('--fs', (100 * s * 0.995).toFixed(2) + 'px');
   }
 }
+let fitTimer;
+const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { fitAll(); onScroll(); }, 60); };
+fitAll();
+document.fonts?.ready.then(fitAll);
+addEventListener('resize', refit);
 
-/* ------------------------------------------------------------------ *
- * 4. Silent loops: load only on hover (mouse) or when visible (touch)
- * ------------------------------------------------------------------ */
-function attachLoop(host, video) {
-  if (!video) return;
-  const load = () => { if (!video.src) { video.src = video.dataset.src; } };
-  const play = () => {
-    if (reduceMotion.matches) return;
-    load();
-    video.play().then(() => video.classList.add('is-on')).catch(() => {});
-  };
-  const pause = () => { video.pause(); video.classList.remove('is-on'); };
-  if (canHover.matches) {
-    host.addEventListener('mouseenter', play);
-    host.addEventListener('mouseleave', pause);
-    host.addEventListener('focus', play);
-    host.addEventListener('blur', pause);
-  } else if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => { en.isIntersecting ? play() : pause(); }, { threshold: 0.6 }).observe(host);
+/* ---------- 2. scroll wipe: each sheet's word fills as the sheet arrives ---------- */
+const sheets = [...document.querySelectorAll('[data-sheet]')];
+let ticking = false;
+function measure() {
+  ticking = false;
+  const vh = innerHeight;
+  for (const s of sheets) {
+    // follow the visible word itself: it starts filling as it enters, and is full by mid-screen
+    const w = [...s.querySelectorAll('.word')].find(x => x.getClientRects().length) || s;
+    const top = w.getBoundingClientRect().top;
+    const p = Math.min(1, Math.max(0, (vh * 0.95 - top) / (vh * 0.5)));
+    if (p > (s._p || 0)) { s._p = p; s.style.setProperty('--p', p.toFixed(3)); }
   }
 }
+function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(measure); } }
+if (reduced.matches) sheets.forEach(s => s.style.setProperty('--p', 1));
+else { addEventListener('scroll', onScroll, { passive: true }); measure(); }
 
-function initLoops() {
-  $$('[data-film-open]').forEach((a) => attachLoop(a, a.querySelector('video')));
-  const vfx = $('[data-vfx]');
-  if (vfx) {
-    const v = vfx.querySelector('video');
-    // The VFX clip is a before → after demo: play it once it is on screen, on any device.
-    if ('IntersectionObserver' in window && !reduceMotion.matches) {
-      new IntersectionObserver(([en]) => {
-        if (en.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().then(() => v.classList.add('is-on')).catch(() => {}); }
-        else v.pause();
-      }, { threshold: 0.5 }).observe(vfx);
-    }
+/* ---------- 3. nav: mark the sheet in view ---------- */
+const navLinks = new Map([...document.querySelectorAll('.bar-nav a')].map(a => [a.hash.slice(1), a]));
+const navIO = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    const a = navLinks.get(e.target.id);
+    if (!a) continue;
+    if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   }
+}, { rootMargin: '-45% 0px -50% 0px' });
+navLinks.forEach((_, id) => { const el = document.getElementById(id); if (el) navIO.observe(el); });
+
+/* ---------- 4. loops: play only while visible (or hovered) ---------- */
+const loops = [...document.querySelectorAll('video[data-loop]')];
+function sync(v) {
+  const want = v._hover || (v._vis && !reduced.matches);
+  if (want && v.paused) v.play().catch(() => {});
+  else if (!want && !v.paused) v.pause();
+}
+const loopIO = new IntersectionObserver(entries => {
+  for (const e of entries) { e.target._vis = e.isIntersecting; sync(e.target); }
+}, { threshold: 0.35 });
+for (const v of loops) {
+  v.muted = true;
+  loopIO.observe(v);
+  const host = v.closest('.film, .print') || v;
+  host.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { v._hover = true; sync(v); } });
+  host.addEventListener('pointerleave', () => { v._hover = false; sync(v); });
 }
 
-/* ------------------------------------------------------------------ *
- * 5. Player dialog
- * ------------------------------------------------------------------ */
-function initPlayer() {
-  const dlg = $('[data-player]');
-  if (!dlg || typeof dlg.showModal !== 'function') return; // links still open the mp4
-  const video = $('[data-player-video]', dlg);
-  const els = {
-    fig: $('[data-player-fig]', dlg), title: $('[data-player-title]', dlg), meta: $('[data-player-meta]', dlg),
-    cap: $('[data-player-cap]', dlg), count: $('[data-player-count]', dlg),
-    prevL: $('[data-prev-label]', dlg), nextL: $('[data-next-label]', dlg),
-    prev: $('[data-player-prev]', dlg), next: $('[data-player-next]', dlg), close: $('[data-player-close]', dlg),
-  };
-  const films = $$('.film[data-film]').map((f) => ({
-    el: f,
-    id: f.dataset.film,
-    fig: f.dataset.fig,
-    title: f.dataset.title,
-    kind: f.dataset.kind,
-    length: f.dataset.length,
-    ar: f.dataset.ar,
-    picture: f.dataset.sound === 'picture',
-    src: f.querySelector('[data-film-open]').getAttribute('href'),
-    poster: f.querySelector('img').getAttribute('src'),
-    line: f.querySelector('.line').textContent.trim(),
-  }));
-  let idx = 0;
-  let opener = null;
+/* ---------- 5. film player ---------- */
+const dlg = document.getElementById('player');
+const video = dlg.querySelector('.pl-video');
+const ui = {
+  count: dlg.querySelector('.pl-count'), title: dlg.querySelector('.pl-title'), kind: dlg.querySelector('.pl-kind'),
+  flag: dlg.querySelector('.pl-flag'), line: dlg.querySelector('.pl-line'),
+};
+const cards = [...document.querySelectorAll('[data-film]')];
+const films = cards.map(a => {
+  const [w, h] = a.dataset.ar.split('/').map(Number);
+  return { id: a.dataset.film, title: a.dataset.title, kind: a.dataset.kind, len: a.dataset.len, ar: a.dataset.ar, arn: w / h, picture: a.dataset.sound === 'picture', line: a.dataset.line };
+});
+let current = 0, opener = null;
+const pad = n => String(n).padStart(2, '0');
 
-  function load(i) {
-    idx = (i + films.length) % films.length;
-    const f = films[idx];
-    const [w, h] = f.ar.split('/').map(Number);
-    els.fig.textContent = `Fig. ${f.fig}`;
-    els.title.textContent = f.title;
-    els.meta.innerHTML = '';
-    els.meta.append(`${f.kind} · ${f.length} · ${w > h ? '16:9' : '9:16'}`);
-    if (f.picture) {
-      const s = document.createElement('span');
-      s.className = 'po'; s.textContent = 'picture only';
-      els.meta.append(s);
-    }
-    els.cap.textContent = f.picture ? `${f.line} The file has no audio track, so it plays muted.` : f.line;
-    video.style.setProperty('--ar', (w / h).toFixed(4));
-    video.pause();
-    video.muted = f.picture;
-    video.defaultMuted = f.picture;
-    video.poster = f.poster;
-    video.src = f.src;
-    video.setAttribute('aria-label', `${f.title}${f.picture ? ' (picture only, muted)' : ''}`);
-    const p = films[(idx - 1 + films.length) % films.length];
-    const n = films[(idx + 1) % films.length];
-    els.prevL.textContent = p.title;
-    els.nextL.textContent = n.title;
-    els.prev.setAttribute('aria-label', `Previous film: ${p.title}`);
-    els.next.setAttribute('aria-label', `Next film: ${n.title}`);
-    els.count.textContent = `${idx + 1} / ${films.length}`;
-    video.play().catch(() => {});
-  }
-
-  function open(i, from) {
-    opener = from || document.activeElement;
-    // Silence any hover loops while the player is up.
-    $$('.film-open video').forEach((v) => { v.pause(); v.classList.remove('is-on'); });
-    dlg.showModal();
-    document.documentElement.style.overflow = 'hidden';
-    load(i);
-    els.close.focus();
-  }
-  function close() { if (dlg.open) dlg.close(); }
-
-  dlg.addEventListener('close', () => {
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-    document.documentElement.style.overflow = '';
-    if (opener && document.contains(opener)) opener.focus();
-  });
-  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
-  els.close.addEventListener('click', close);
-  els.prev.addEventListener('click', () => load(idx - 1));
-  els.next.addEventListener('click', () => load(idx + 1));
-
-  dlg.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-    if (e.key === 'Tab') {
-      const f = $$('button, video[controls], a[href]', dlg).filter((el) => el.offsetParent !== null || el === video);
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      else if (!dlg.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-    }
-    if (e.target !== video && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && !e.metaKey) {
-      e.preventDefault(); load(idx + (e.key === 'ArrowRight' ? 1 : -1));
-    }
-  });
-
-  $$('[data-open-film]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
-      const i = films.findIndex((f) => f.id === a.dataset.openFilm);
-      if (i < 0) return;
-      e.preventDefault();
-      open(i, a);
-    });
-  });
-
-  films.forEach((f, i) => {
-    f.el.querySelector('[data-film-open]').addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
-      e.preventDefault();
-      open(i, e.currentTarget);
-    });
-  });
+function load(i) {
+  current = (i + films.length) % films.length;
+  const f = films[current];
+  video.pause();
+  video.muted = f.picture;
+  video.defaultMuted = f.picture;
+  video.style.setProperty('--ar', f.ar.replace('/', ' / '));
+  video.style.setProperty('--arn', f.arn.toFixed(4));
+  video.poster = `assets/media/${f.id}.jpg`;
+  video.src = `assets/media/${f.id}.mp4`;
+  video.setAttribute('aria-label', f.title + (f.picture ? ', picture only' : ''));
+  ui.count.textContent = `F.${pad(current + 1)} / ${pad(films.length)}`;
+  ui.title.textContent = f.title;
+  ui.kind.textContent = `${f.kind} · ${f.len} · ${f.ar.replace('/', ':')} · ${f.picture ? 'muted' : 'sound'}`;
+  ui.flag.hidden = !f.picture;
+  ui.line.textContent = f.line;
+  video.play().catch(() => {});
 }
+function open(i, from) {
+  opener = from || document.activeElement;
+  loops.forEach(v => v.pause());
+  if (!dlg.open) dlg.showModal();
+  load(i);
+  dlg.querySelector('.pl-close').focus();
+}
+cards.forEach((a, i) => a.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // let new-tab clicks through
+  e.preventDefault(); open(i, a);
+}));
+dlg.querySelector('.pl-close').addEventListener('click', () => dlg.close());
+dlg.querySelector('.pl-prev').addEventListener('click', () => load(current - 1));
+dlg.querySelector('.pl-next').addEventListener('click', () => load(current + 1));
+dlg.addEventListener('close', () => {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  loops.forEach(sync);
+  if (opener && document.contains(opener)) opener.focus();
+});
+// click on the dark stage outside the video closes, like a lightbox
+dlg.addEventListener('click', e => { if (e.target === dlg.querySelector('.pl-stage')) dlg.close(); });
+dlg.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { // keep focus inside the player
+    const f = [...dlg.querySelectorAll('button, video[controls], [href], [tabindex]:not([tabindex="-1"])')].filter(x => x.getClientRects().length);
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  } else if (e.target !== video && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    load(current + (e.key === 'ArrowRight' ? 1 : -1));
+  }
+});
 
-initProgress();
-initCitations();
-initLoop();
-initLoops();
-initPlayer();
+/* ---------- 6. hero reel (from "The cut"): hover a cut and it plays behind the name ---------- */
+const hero = document.querySelector('[data-hero]');
+const stage = hero.querySelector('.hero-stage');
+const heroVideo = stage.querySelector('video');
+const reel = hero.querySelector('[data-reel]');
+const reelTitle = reel.querySelector('[data-reel-title]');
+const reelMeta = reel.querySelector('[data-reel-meta]');
+const clipBtns = [...reel.querySelectorAll('[data-clip]')];
+const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+if (!canHover) reelTitle.textContent = 'Tap a cut to play';
+const restTitle = reelTitle.textContent, restMeta = reelMeta.textContent;
+
+// ruler: timecodes across every cut laid end to end
+const totalSec = films.reduce((t, f) => { const [m, s] = f.len.split(':').map(Number); return t + m * 60 + s; }, 0);
+const tc = s => [Math.floor(s / 60), Math.floor(s % 60)].map(n => String(n).padStart(2, '0')).join(':');
+const ruler = reel.querySelector('[data-reel-ruler]');
+for (let i = 0; i <= 6; i++) { const sp = document.createElement('span'); sp.textContent = tc(totalSec * i / 6); ruler.append(sp); }
+
+let leaveTimer;
+function preview(btn) {
+  clearTimeout(leaveTimer);
+  clipBtns.forEach(b => b.parentElement.classList.toggle('is-on', b === btn));
+  reelTitle.textContent = btn.dataset.title;
+  reelMeta.textContent = btn.dataset.meta;
+  if (reduced.matches) return;
+  const f = films.find(x => x.id === btn.dataset.clip);
+  hero.classList.add('is-preview');
+  stage.classList.toggle('is-v', !!f && f.arn < 1);
+  const src = `assets/media/${btn.dataset.clip}-loop.mp4`;
+  if (!heroVideo.src.endsWith(src)) { heroVideo.poster = `assets/media/${btn.dataset.clip}.jpg`; heroVideo.src = src; }
+  heroVideo.play().catch(() => {});
+}
+function unpreview() {
+  clearTimeout(leaveTimer);
+  leaveTimer = setTimeout(() => {
+    hero.classList.remove('is-preview');
+    clipBtns.forEach(b => b.parentElement.classList.remove('is-on'));
+    reelTitle.textContent = restTitle;
+    reelMeta.textContent = restMeta;
+    setTimeout(() => { if (!hero.classList.contains('is-preview')) heroVideo.pause(); }, 500);
+  }, 160);
+}
+clipBtns.forEach(btn => {
+  if (canHover) btn.addEventListener('mouseenter', () => preview(btn));
+  btn.addEventListener('focus', () => preview(btn));
+  btn.addEventListener('blur', unpreview);
+  btn.addEventListener('click', () => {
+    heroVideo.pause();
+    const i = films.findIndex(f => f.id === btn.dataset.clip);
+    if (i >= 0) open(i, btn);
+  });
+});
+reel.querySelector('.clips').addEventListener('mouseleave', unpreview);
+dlg.addEventListener('close', () => { if (hero.classList.contains('is-preview') && !reduced.matches) heroVideo.play().catch(() => {}); });
