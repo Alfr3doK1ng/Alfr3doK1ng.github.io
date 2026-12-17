@@ -1,7 +1,13 @@
-# alfredcodes.icu — Director's Cut
+# alfredcodes.icu — Preprint
 
-Personal site of Hanzhe "Alfred" Long, built to play like a film you scrub through: a viewfinder HUD, a timecode
-that follows the scroll, and an editing timeline that doubles as the chapter nav.
+Personal site of Hanzhe "Alfred" Long, set as a working paper: *Generative Agents, from Training to Taste*. A title
+block and abstract, then numbered sections (§1 Evals, §2 Training, §3 Agents, §4 Films, §5 Quant), related work with a
+real reference list, a career appendix and a correspondence line. Figures carry the argument: an interactive diagram of
+the eval loop, the AOI result, the shipped systems as a table, and the films as playable panels.
+
+The art direction came from aesthetic search with [Taste Engine](https://tastelabs.com): research-lab and lab-report
+sites (white paper, serif text, mono metadata, fine rules, numbered figures and tables). We used their principles,
+not their designs, and the reference screenshots are third-party and not part of this repo.
 
 Static HTML/CSS/JS, no framework and no build step. GitHub Pages serves the repo root (`.nojekyll` turns Jekyll off);
 the custom domain is in `CNAME`.
@@ -12,30 +18,27 @@ the custom domain is in `CNAME`.
 python3 -m http.server 4173
 ```
 
-Then open http://localhost:4173. The page uses ES modules, so it has to be served over HTTP, not opened as a file.
+Then open http://localhost:4173. The page uses an ES module, so it has to be served over HTTP, not opened as a file.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | All content, scene by scene (SC.01 cold open → SC.10 end credits) |
-| `assets/css/main.css` | Design tokens, layout, CSS-only preview art, responsive and reduced-motion rules |
-| `assets/js/main.js` | Boot, Lenis smooth scroll, intro leader, hero type field, timeline/timecode, scroll choreography |
-| `assets/js/hero-gl.js` | Raw WebGL light-leak / anamorphic-flare shader behind the hero |
-| `assets/js/cursor.js` | Viewfinder cursor that locks onto links and buttons |
-| `assets/js/media.js` | Screening room loops, theater playback, VFX compare slider, draggable polaroids |
-| `assets/vendor/` | GSAP 3.14.2 (+ ScrollTrigger, SplitText) and Lenis 1.3.23, vendored |
-| `assets/media/` | Web encodes of the reels: `<id>.mp4` (720p, sound), `<id>-loop.mp4` (6 s silent preview), `<id>.jpg` (poster) |
-| `assets/img/` | Favicon, Open Graph image, `life/` photos for the Off camera wall |
+| `index.html` | All content: title block, abstract, sections, figures, tables, references, appendix, player dialog |
+| `assets/css/site.css` | Paper layout, contents rail, sidenotes, figures and tables, player, responsive and reduced-motion rules |
+| `assets/js/site.js` | Reading progress and contents rail, citation previews in the margin, the Fig. 1 eval loop, film loops, the player |
+| `assets/media/` | Film encodes: `<id>.mp4` (720p full cut), `<id>-loop.mp4` (6 s silent loop), `<id>.jpg` (poster), plus `vfx-demo` |
+| `assets/img/` | Favicon and Open Graph image |
 
-## Adding a reel
+## Adding a film
 
-Encode a full cut, a silent loop and a poster into `assets/media/` (720p H.264 with `+faststart` keeps them small),
-then copy one of the `<li class="daily ...">` blocks in the Screening room and change `data-play`, the title and the
-copy. The theater picks the file up from `data-play` automatically.
+1. Encode a full cut, a 6 s silent loop and a poster into `assets/media/` as `<id>.mp4`, `<id>-loop.mp4` and `<id>.jpg`.
+   Music videos made for songs we don't hold rights to are encoded with no audio track (`-an`) and labelled picture only.
+2. Copy a panel in Fig. 4 (§4 Films), update its caption and the index table under it, and the total running time.
+
+Only finished, released work goes on the site: nothing still in research or testing, and no internal numbers.
 
 ## Accessibility and motion
 
-`prefers-reduced-motion` turns off smooth scrolling, the intro, pinning and scrubbed animation, and the shader
-renders a single still frame. The **Pause motion** button in the timeline freezes grain, loops and the shader for
-everyone else. Everything is readable without JavaScript.
+`prefers-reduced-motion` turns off the loops and the automatic stepping of Fig. 1. Everything is readable without
+JavaScript, and each film panel falls back to a plain link to its file.

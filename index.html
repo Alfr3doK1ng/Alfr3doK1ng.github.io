@@ -1,776 +1,439 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Hanzhe “Alfred” Long — Engineer</title>
-  <meta name="description" content="Hanzhe “Alfred” Long builds the software behind AI that directs: AI video at OpenArt, work agents at Moveworks, co-founder of Vizzy Labs, recovering quant.">
-  <meta name="theme-color" content="#0b0a08">
-  <meta name="color-scheme" content="dark">
-  <link rel="canonical" href="https://www.alfredcodes.icu/">
-
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://www.alfredcodes.icu/">
-  <meta property="og:title" content="Hanzhe “Alfred” Long — Director’s Cut">
-  <meta property="og:description" content="Engineer at OpenArt. Previously agents at Moveworks, co-founder of Vizzy Labs, recovering quant.">
-  <meta property="og:image" content="https://www.alfredcodes.icu/assets/img/og.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="alternate icon" href="favicon.ico">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/css/main.css">
-  <script>
-    document.documentElement.classList.replace('no-js', 'js');
-    try { if (sessionStorage.getItem('al:leader')) document.documentElement.classList.add('seen-leader'); } catch (e) {}
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reduced');
-    setTimeout(function () { if (!document.documentElement.classList.contains('is-ready')) document.documentElement.classList.add('failsafe'); }, 4000);
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative Agents, from Training to Taste · Hanzhe “Alfred” Long</title>
+<meta name="description" content="Hanzhe “Alfred” Long builds the agents that make films and ads at OpenArt, and the evals that grade them. A working paper on evals, RL training, AIGC agents, research and quant.">
+<meta name="author" content="Hanzhe “Alfred” Long">
+<meta name="theme-color" content="#fbfaf6">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="alfredcodes.icu">
+<meta property="og:title" content="Generative Agents, from Training to Taste · Hanzhe “Alfred” Long">
+<meta property="og:description" content="I build the agents that make films, and the evals that tell us if they’re any good. Evals, training, agents, films and quant, set as a preprint.">
+<meta property="og:url" content="https://www.alfredcodes.icu/">
+<link rel="canonical" href="https://www.alfredcodes.icu/">
+<meta property="og:image" content="https://www.alfredcodes.icu/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.alfredcodes.icu/assets/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="assets/js/site.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#abstract">Skip to the abstract</a>
 
-  <!-- Academy leader: plays once per session -->
-  <div class="leader" data-leader aria-hidden="true">
-    <div class="leader__half leader__half--top"></div>
-    <div class="leader__half leader__half--bottom"></div>
-    <div class="leader__stage" data-leader-stage>
-      <div class="leader__dial">
-        <div class="leader__sweep" data-leader-sweep></div>
-        <svg class="leader__rings" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="92" />
-          <circle cx="100" cy="100" r="76" />
-          <line x1="100" y1="0" x2="100" y2="200" />
-          <line x1="0" y1="100" x2="200" y2="100" />
-        </svg>
-        <span class="leader__num" data-leader-num>3</span>
-      </div>
-      <div class="leader__meta mono">
-        <span>Picture start</span>
-        <span>alfredcodes.icu</span>
-        <span>Click to skip</span>
-      </div>
-    </div>
-  </div>
+<!-- Mobile / mid-width running bar (JS only) -->
+<div class="runbar" aria-hidden="true">
+  <span class="runbar-name">H. Long · Preprint</span>
+  <span class="runbar-sec" data-runbar-sec>Title</span>
+  <span class="runbar-line"><i data-runbar-fill></i></span>
+</div>
 
-  <!-- Film grain + viewfinder HUD -->
-  <div class="grain" aria-hidden="true"></div>
-  <div class="hud" aria-hidden="true">
-    <i class="hud__corner hud__corner--tl"></i>
-    <i class="hud__corner hud__corner--tr"></i>
-    <i class="hud__corner hud__corner--bl"></i>
-    <i class="hud__corner hud__corner--br"></i>
-  </div>
+<header class="masthead">
+  <a class="mast-home" href="./">alfredcodes.icu</a>
+  <span class="mast-meta"><span>cs.AI · cs.CV · cs.LG · q-fin.TR</span><span>v3 · 17 Dec 2026</span></span>
+</header>
 
-  <header class="topbar">
-    <a class="topbar__brand" href="#open" aria-label="Back to the top">
-      <span class="rec-dot"></span>
-      <span class="topbar__rec mono">REC</span>
-      <span class="topbar__name">alfred<em>codes</em></span>
-    </a>
-    <p class="topbar__scene mono" aria-hidden="true"><span data-scene-label>SC.01 · COLD OPEN</span></p>
-    <p class="topbar__tc mono" aria-hidden="true">
-      <span class="dim">TC</span> <span data-tc>00:00:00:00</span> <span class="dim topbar__fps">24 FPS</span>
-    </p>
-  </header>
+<div class="page">
 
-  <!-- Editing timeline: doubles as chapter navigation -->
-  <nav class="timeline" aria-label="Chapters">
-    <span class="timeline__label mono" aria-hidden="true">V1</span>
-    <div class="timeline__lane" data-lane>
-    <ol class="timeline__track" data-timeline>
-      <li><a href="#open" data-chapter="open"><span class="timeline__n">01</span><span class="timeline__t">Cold open</span></a></li>
-      <li><a href="#logline" data-chapter="logline"><span class="timeline__n">02</span><span class="timeline__t">Logline</span></a></li>
-      <li><a href="#now" data-chapter="now"><span class="timeline__n">03</span><span class="timeline__t">Now shooting</span></a></li>
-      <li><a href="#screening" data-chapter="screening"><span class="timeline__n">04</span><span class="timeline__t">Screening</span></a></li>
-      <li><a href="#reel" data-chapter="reel"><span class="timeline__n">05</span><span class="timeline__t">The reel</span></a></li>
-      <li><a href="#numbers" data-chapter="numbers"><span class="timeline__n">06</span><span class="timeline__t">Numbers</span></a></li>
-      <li><a href="#bsides" data-chapter="bsides"><span class="timeline__n">07</span><span class="timeline__t">B-sides</span></a></li>
-      <li><a href="#offcamera" data-chapter="offcamera"><span class="timeline__n">08</span><span class="timeline__t">Off camera</span></a></li>
-      <li><a href="#wrap" data-chapter="wrap"><span class="timeline__n">09</span><span class="timeline__t">Final cut</span></a></li>
-      <li><a href="#credits" data-chapter="credits"><span class="timeline__n">10</span><span class="timeline__t">Credits</span></a></li>
+  <nav class="toc" aria-label="Contents">
+    <p class="toc-label">Contents</p>
+    <ol>
+      <li><a href="#abstract" data-toc="abstract"><span class="n"></span><span class="t">Abstract</span><span class="bar"><i></i></span></a></li>
+      <li><a href="#evals" data-toc="evals"><span class="n">1</span><span class="t">Evals</span><span class="bar"><i></i></span></a></li>
+      <li><a href="#training" data-toc="training"><span class="n">2</span><span class="t">Training</span><span class="bar"><i></i></span></a></li>
+      <li><a href="#agents" data-toc="agents"><span class="n">3</span><span class="t">Agents</span><span class="bar"><i></i></span></a></li>
+      <li><a href="#films" data-toc="films"><span class="n">4</span><span class="t">Films</span><span class="bar"><i></i></span></a></li>
+      <li><a href="#quant" data-toc="quant"><span class="n">5</span><span class="t">Quant</span><span class="bar"><i></i></span></a></li>
+      <li><a href="#related" data-toc="related"><span class="n">6</span><span class="t">Related work</span><span class="bar"><i></i></span></a></li>
+      <li><a href="#appendix" data-toc="appendix"><span class="n">A</span><span class="t">Career</span><span class="bar"><i></i></span></a></li>
+      <li><a href="#correspondence" data-toc="correspondence"><span class="n">✉</span><span class="t">Correspondence</span><span class="bar"><i></i></span></a></li>
     </ol>
-    <div class="timeline__playhead" data-playhead aria-hidden="true"><span class="mono" data-tc-mini>00:00</span></div>
-    </div>
-    <button class="timeline__pause mono" type="button" data-pause aria-pressed="false">
-      <span class="timeline__pause-icon" aria-hidden="true"></span><span class="timeline__pause-text" data-pause-text>Pause motion</span>
-    </button>
+    <p class="toc-foot"><span data-toc-pct>0</span>% read</p>
   </nav>
 
-  <!-- Viewfinder cursor (fine pointers only) -->
-  <div class="cursor" data-cursor aria-hidden="true">
-    <div class="cursor__box" data-cursor-box><i></i><i></i><i></i><i></i></div>
-    <div class="cursor__dot" data-cursor-dot></div>
-    <span class="cursor__label mono" data-cursor-label></span>
-  </div>
+  <main class="paper" id="paper">
 
-  <main id="main">
+    <!-- ============ TITLE BLOCK ============ -->
+    <header class="title-block" id="top">
+      <p class="stamp" aria-hidden="true">alfredcodes.icu &nbsp;v3 &nbsp;[cs.AI] &nbsp;17 Dec 2026</p>
+      <p class="kicker">Preprint <span>·</span> under continuous revision</p>
+      <h1 class="title">Generative Agents, from Training to <em>Taste</em></h1>
+      <p class="deck">I build the agents that make films, and the evals that tell us if they’re any good.</p>
 
-    <!-- SC.01 — COLD OPEN -->
-    <section class="open" id="open" data-scene="SC.01 · COLD OPEN">
-      <canvas class="open__gl" data-hero-gl aria-hidden="true"></canvas>
-      <div class="open__fallback" aria-hidden="true"></div>
-      <div class="open__safe" aria-hidden="true"><i></i></div>
-
-      <div class="open__inner">
-        <p class="open__kicker mono" data-hero-fade>
-          <span>A reel by</span><span>Hanzhe Long</span><span>Bay Area, CA</span>
-        </p>
-        <h1 class="open__title" aria-label="Hanzhe “Alfred” Long" data-hero-title>
-          <span class="open__line open__line--1" data-stretch aria-hidden="true">Hanzhe</span>
-          <span class="open__line open__line--2 serif" aria-hidden="true"><span class="q">“</span>Alfred<span class="q">”</span></span>
-          <span class="open__line open__line--3" data-stretch aria-hidden="true">Long</span>
-        </h1>
-        <div class="open__foot">
-          <p class="open__logline" data-hero-fade>
-            I build the software behind AI that <em>directs</em>&nbsp;— agents, video, and the occasional trading&nbsp;bot.
-          </p>
-          <dl class="open__roles mono" data-hero-fade>
-            <div><dt>Now</dt><dd>Engineer, OpenArt</dd></div>
-            <div><dt>Before</dt><dd>Agents, Moveworks</dd></div>
-            <div><dt>Founded</dt><dd>Vizzy Labs</dd></div>
-          </dl>
-        </div>
+      <div class="byline">
+        <p class="author">Hanzhe “Alfred” Long<sup>1</sup></p>
+        <p class="dateline">17 December 2026 · Bay Area</p>
+        <p class="affil"><sup>1</sup>OpenArt, Bay Area. Formerly Moveworks (Agent Core) and Vizzy Labs (co-founder).</p>
+        <p class="corr">Correspondence: <a href="https://www.linkedin.com/in/alfred-long/">LinkedIn</a> · <a href="https://github.com/Alfr3doK1ng">GitHub</a></p>
       </div>
 
-      <a class="open__cue mono" href="#logline" data-hero-fade>
-        <span>Scroll to roll</span>
-        <span class="open__perf" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      </a>
+      <dl class="glance" aria-label="At a glance">
+        <div><dt>Systems shipped at OpenArt since Apr 2026</dt><dd>9</dd></div>
+        <div><dt>Co-authored papers on reinforcement learning</dt><dd>2</dd></div>
+        <div><dt>Parameters, RL fine-tuned with tools</dt><dd>1.5B</dd></div>
+        <div><dt>AOI best@5 on AIOpsLab <a class="cite" href="#ref-1" aria-label="Reference 1">[1]</a></dt><dd>66.3%</dd></div>
+      </dl>
+    </header>
+
+    <!-- ============ ABSTRACT ============ -->
+    <section class="sec abstract" id="abstract" aria-labelledby="abstract-h">
+      <h2 id="abstract-h" class="abs-h">Abstract</h2>
+      <p class="sidenote cite-as"><span class="ca-h">Cite as</span>Long, H. “Generative Agents, from Training to Taste.” alfredcodes.icu, v3, December 2026.</p>
+      <p>I’m Alfred, an engineer working where models meet real people. At OpenArt I build the agents that turn one conversation into a finished film or ad, along with the evals that grade them. Before that I built work agents at Moveworks, co-founded Vizzy Labs, did RL research on tool use and RL infrastructure, and started out as a quant researcher.</p>
+      <p>This page is set as a paper because that is the shape of the work: a claim, a method, and evidence you can check. Section&nbsp;1 describes the evaluation loop, Section&nbsp;2 the training and research behind it, Section&nbsp;3 the agents that shipped, Section&nbsp;4 films made with them, and Section&nbsp;5 the quant work where it started.</p>
+      <p class="keywords"><span class="kw-h">Keywords</span> evaluation · rubric design · grader calibration · reinforcement fine-tuning · post-training · RL infrastructure · AIGC agents · video generation · quantitative research</p>
     </section>
 
-    <!-- SC.02 — LOGLINE -->
-    <section class="logline" id="logline" data-scene="SC.02 · LOGLINE">
-      <header class="slug" data-slug>
-        <span class="slug__sc mono">SC.02</span>
-        <h2 class="slug__title">Logline</h2>
-        <p class="slug__line mono" data-type>Fade in — Int. a desk in the Bay Area — Night</p>
-      </header>
+    <!-- ============ 1 EVALS ============ -->
+    <section class="sec" id="evals" aria-labelledby="evals-h">
+      <h2 id="evals-h"><span class="secno">1</span>Evals</h2>
+      <p class="lede">A generative video agent can fail quietly. The cut renders, the captions land, and the ad is still not one anybody would ship. At OpenArt I built the evaluation loop for its video agents, so that this judgement becomes something we can measure and improve on.</p>
 
-      <div class="logline__grid">
-        <p class="logline__text" data-words>
-          I’m Alfred — an engineer who lives where models meet real people. Right now I’m at <mark>OpenArt</mark>, democratizing art creation by turning a single conversation into a finished film. Before that I built work agents at <mark>Moveworks</mark>, co-founded a startup that searched TikTok like Google, and spent college backtesting my way through markets. These days I think about agent harnesses, evals, RL for planning and tool use, and agents that improve themselves.
-        </p>
+      <p>The loop starts from a case bank drawn from real user requests rather than invented prompts. Every ad the agent delivers is scored against a written rubric. The graders are LLMs and VLMs, and they are trusted only after calibration, both against human labels and against each other, so that disagreements surface before they turn into noise in a score.<sup class="sn-mark">2</sup><span class="sidenote" role="note"><sup>2</sup>Checking graders against each other, as well as against people, is a cheap way to find the rubric lines that are ambiguous before they cost a decision.</span> With graders we can trust, blind side-by-side drafts become the way to hill-climb the agent’s skills, one change at a time (Fig.&nbsp;1).</p>
 
-        <figure class="casting" data-casting>
-          <span class="casting__tape" aria-hidden="true"></span>
-          <div class="casting__photo">
-            <img src="https://avatars.githubusercontent.com/u/127585484?v=4" alt="Portrait of Hanzhe “Alfred” Long" width="460" height="460" loading="lazy" decoding="async">
-          </div>
-          <figcaption class="casting__cap mono">
-            <span><b>Talent</b> H. Long</span>
-            <span><b>Role</b> Himself</span>
-            <span><b>Take</b> 26</span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
+      <figure class="fig wide fig-loop" id="fig-1" data-loop-fig>
+        <div class="loop-grid">
+          <div class="loop-canvas">
+            <svg viewBox="0 0 760 400" role="img" aria-labelledby="fig1-cap" class="loop-svg loop-h">
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" class="ah"/></marker>
+                <marker id="ah-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" class="ah-on"/></marker>
+                <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch"/></pattern>
+              </defs>
+              <text x="390" y="186" class="loop-mid" text-anchor="middle">hill-climb</text>
+              <text x="390" y="206" class="loop-mid" text-anchor="middle">loop</text>
+              <text x="390" y="232" class="loop-arrow" text-anchor="middle">↻</text>
 
-    <!-- SC.03 — NOW SHOOTING -->
-    <section class="now" id="now" data-scene="SC.03 · NOW SHOOTING">
-      <header class="slug" data-slug>
-        <span class="slug__sc mono">SC.03</span>
-        <h2 class="slug__title">Now shooting</h2>
-        <p class="slug__line mono" data-type>Int. OpenArt, Redwood City — Day</p>
-      </header>
+              <path class="edge" data-edge="2" d="M85 160 V88 H195" marker-end="url(#ah)"/>
+              <path class="edge" data-edge="3" d="M350 88 H415" marker-end="url(#ah)"/>
+              <path class="edge" data-edge="4" d="M570 88 H670 V155" marker-end="url(#ah)"/>
+              <path class="edge" data-edge="5" d="M670 224 V300 H575" marker-end="url(#ah)"/>
+              <path class="edge" data-edge="6" d="M420 300 H355" marker-end="url(#ah)"/>
+              <path class="edge" data-edge="2b" d="M275 268 V125" marker-end="url(#ah)"/>
+              <path class="edge edge-aux" data-edge="5b" d="M495 356 V337" marker-end="url(#ah)"/>
+              <text x="684" y="268" class="edge-lab">scores</text>
+              <text x="283" y="200" class="edge-lab">kept skill</text>
+              <text x="283" y="214" class="edge-lab">changes</text>
+              <text x="383" y="79" class="edge-lab" text-anchor="middle">renders</text>
+              <text x="98" y="124" class="edge-lab">real</text>
+              <text x="98" y="138" class="edge-lab">requests</text>
 
-      <div class="now__intro">
-        <p class="now__lead" data-reveal>
-          Making wonders at <a href="https://openart.ai" target="_blank" rel="noopener">OpenArt</a> since April 2026 — the creative AI platform that a16z’s Top 100 ranks <strong>#12</strong> among consumer gen-AI apps by monthly revenue, and one of five companies in the 2026 Disney Accelerator. I work across the video stack:
-        </p>
-        <p class="now__meta mono" data-reveal>Software Engineer<br>Apr 2026 → present</p>
-      </div>
-
-      <ol class="takes" data-takes>
-        <li class="take" data-take="director" tabindex="0">
-          <span class="take__n mono">T.01</span>
-          <span class="take__name">Director</span>
-          <span class="take__desc">Vibe-direct a film up to five minutes long, from one conversation.</span>
-        </li>
-        <li class="take" data-take="smartshot" tabindex="0">
-          <span class="take__n mono">T.02</span>
-          <span class="take__name">Smart Shot</span>
-          <span class="take__desc">One call renders a whole production sheet: shot list, lenses, camera moves, storyboard.</span>
-        </li>
-        <li class="take" data-take="music" tabindex="0">
-          <span class="take__n mono">T.03</span>
-          <span class="take__name">Music Video</span>
-          <span class="take__desc">Hand it a track, get back a music video cut to the beat.</span>
-        </li>
-        <li class="take" data-take="lyric" tabindex="0">
-          <span class="take__n mono">T.04</span>
-          <span class="take__name">Lyric Video</span>
-          <span class="take__desc">Upload a song, choose the look, decide how every word should move.</span>
-        </li>
-        <li class="take" data-take="viral" tabindex="0">
-          <span class="take__n mono">T.05</span>
-          <span class="take__name">Viral Presets</span>
-          <span class="take__desc">Short-form formats that already work, ready to remix with your own shots.</span>
-        </li>
-        <li class="take" data-take="vfx" tabindex="0">
-          <span class="take__n mono">T.06</span>
-          <span class="take__name">VFX</span>
-          <span class="take__desc">Effects that used to need a compositor and a weekend.</span>
-        </li>
-        <li class="take" data-take="visualizer" tabindex="0">
-          <span class="take__n mono">T.07</span>
-          <span class="take__name">Visualizer</span>
-          <span class="take__desc">Audio-reactive visuals that move with every track.</span>
-        </li>
-        <li class="take" data-take="models" tabindex="0">
-          <span class="take__n mono">T.08</span>
-          <span class="take__name">Models</span>
-          <span class="take__desc">Model integrations: Seedance, GPT Image 2, Nano Banana Pro, Flux and friends, wired in.</span>
-        </li>
-      </ol>
-
-      <!-- Floating monitor that follows the cursor over the takes -->
-      <div class="monitor" data-monitor aria-hidden="true">
-        <div class="monitor__screen">
-          <div class="pv pv--director" data-pv="director">
-            <div class="clap">
-              <div class="clap__arm"></div>
-              <div class="clap__board mono"><span>Scene <b>01</b></span><span>Take <b>01</b></span><span>Dir. <b>you</b></span></div>
-            </div>
-          </div>
-          <div class="pv pv--smartshot" data-pv="smartshot">
-            <div class="sb mono"><i>Wide · 24</i><i>Med · 35</i><i>CU · 85</i><i>OTS · 50</i><i>Insert</i><i>Crane ↑</i></div>
-          </div>
-          <div class="pv pv--music" data-pv="music">
-            <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="pv pv--lyric" data-pv="lyric">
-            <div class="ly"><span>Your song.</span><span>Your lyrics.</span><span><em>Your video.</em></span></div>
-          </div>
-          <div class="pv pv--viral" data-pv="viral">
-            <div class="phone"><div class="phone__feed"><i></i><i></i><i></i><i></i></div></div>
-          </div>
-          <div class="pv pv--vfx" data-pv="vfx">
-            <div class="burst"><i></i><i></i><i></i><b></b></div>
-          </div>
-          <div class="pv pv--visualizer" data-pv="visualizer">
-            <div class="viz"><div class="viz__ring"></div><div class="viz__ring viz__ring--2"></div><div class="viz__core"></div></div>
-          </div>
-          <div class="pv pv--models" data-pv="models">
-            <svg class="graph" viewBox="0 0 320 180">
-              <path d="M160 90 L60 40 M160 90 L64 140 M160 90 L262 38 M160 90 L258 142" />
-              <path class="graph__pulse" d="M60 40 L160 90 M64 140 L160 90 M262 38 L160 90 M258 142 L160 90" />
-              <circle cx="160" cy="90" r="9" class="graph__hub" />
-              <circle cx="60" cy="40" r="4" /><circle cx="64" cy="140" r="4" /><circle cx="262" cy="38" r="4" /><circle cx="258" cy="142" r="4" />
-              <text x="60" y="26">seedance</text><text x="64" y="162">gpt-image-2</text><text x="262" y="24">nano-banana</text><text x="258" y="164">flux</text>
+              <g class="node" data-node="1"><rect x="20" y="160" width="130" height="64"/><text x="32" y="180" class="n-tag">01 · input</text><text x="32" y="207" class="n-name">Case bank</text></g>
+              <g class="node" data-node="2"><rect x="200" y="56" width="150" height="64"/><text x="212" y="76" class="n-tag">02</text><text x="212" y="103" class="n-name">Agent</text></g>
+              <g class="node" data-node="3"><rect x="420" y="56" width="150" height="64"/><text x="432" y="76" class="n-tag">03</text><text x="432" y="103" class="n-name">Delivered ad</text></g>
+              <g class="node" data-node="4"><rect x="600" y="160" width="140" height="64"/><text x="612" y="180" class="n-tag">04 · LLM + VLM</text><text x="612" y="207" class="n-name">Rubric graders</text></g>
+              <g class="node" data-node="5"><rect x="420" y="268" width="150" height="64"/><text x="432" y="288" class="n-tag">05</text><text x="432" y="315" class="n-name">Calibration</text></g>
+              <g class="node" data-node="6"><rect x="200" y="268" width="150" height="64"/><text x="212" y="288" class="n-tag">06 · blind A/B</text><text x="212" y="315" class="n-name">Hill-climb</text></g>
+              <g class="node node-aux" data-node="5b"><rect x="430" y="358" width="130" height="34" class="aux"/><text x="495" y="380" class="n-aux" text-anchor="middle">human labels</text></g>
+            </svg>
+            <svg viewBox="0 0 360 572" role="img" aria-labelledby="fig1-cap" class="loop-svg loop-v">
+              <defs>
+                <marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" class="ah"/></marker>
+                <marker id="ahv-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" class="ah-on"/></marker>
+              </defs>
+              <path class="edge" data-m="ahv" data-edge="2" d="M150 66 V100" marker-end="url(#ahv)"/>
+              <path class="edge" data-m="ahv" data-edge="3" d="M150 158 V192" marker-end="url(#ahv)"/>
+              <path class="edge" data-m="ahv" data-edge="4" d="M150 250 V284" marker-end="url(#ahv)"/>
+              <path class="edge" data-m="ahv" data-edge="5" d="M150 342 V376" marker-end="url(#ahv)"/>
+              <path class="edge" data-m="ahv" data-edge="6" d="M150 434 V468" marker-end="url(#ahv)"/>
+              <path class="edge" data-m="ahv" data-edge="2b" d="M50 497 H18 V129 H46" marker-end="url(#ahv)"/>
+              <path class="edge edge-aux" data-m="ahv" data-edge="5b" d="M276 405 H254" marker-end="url(#ahv)"/>
+              <text x="160" y="88" class="edge-lab">real requests</text>
+              <text x="160" y="180" class="edge-lab">renders</text>
+              <text x="160" y="272" class="edge-lab">scored</text>
+              <text x="160" y="364" class="edge-lab">scores</text>
+              <text x="160" y="456" class="edge-lab">trusted scores</text>
+              <text x="28" y="560" class="edge-lab">kept skill changes → back to the agent</text>
+              <g class="node" data-node="1"><rect x="50" y="10" width="200" height="56"/><text x="62" y="29" class="n-tag">01 · input</text><text x="62" y="54" class="n-name">Case bank</text></g>
+              <g class="node" data-node="2"><rect x="50" y="102" width="200" height="56"/><text x="62" y="121" class="n-tag">02</text><text x="62" y="146" class="n-name">Agent</text></g>
+              <g class="node" data-node="3"><rect x="50" y="194" width="200" height="56"/><text x="62" y="213" class="n-tag">03</text><text x="62" y="238" class="n-name">Delivered ad</text></g>
+              <g class="node" data-node="4"><rect x="50" y="286" width="200" height="56"/><text x="62" y="305" class="n-tag">04 · LLM + VLM</text><text x="62" y="330" class="n-name">Rubric graders</text></g>
+              <g class="node" data-node="5"><rect x="50" y="378" width="200" height="56"/><text x="62" y="397" class="n-tag">05</text><text x="62" y="422" class="n-name">Calibration</text></g>
+              <g class="node" data-node="6"><rect x="50" y="470" width="200" height="56"/><text x="62" y="489" class="n-tag">06 · blind A/B</text><text x="62" y="514" class="n-name">Hill-climb</text></g>
+              <g class="node node-aux" data-node="5b"><rect x="278" y="382" width="78" height="46" class="aux"/><text x="317" y="401" class="n-aux" text-anchor="middle">human</text><text x="317" y="417" class="n-aux" text-anchor="middle">labels</text></g>
             </svg>
           </div>
+          <div class="loop-side">
+            <ol class="loop-steps" data-steps>
+              <li data-step="1"><button type="button"><span class="st-n">01</span><span class="st-t">Case bank</span></button><p>Real user requests, kept as a bank of test cases.</p></li>
+              <li data-step="2"><button type="button"><span class="st-n">02</span><span class="st-t">Agent</span></button><p>The video agent under test, running its current skills.</p></li>
+              <li data-step="3"><button type="button"><span class="st-n">03</span><span class="st-t">Delivered ad</span></button><p>The finished cut, as a user would receive it.</p></li>
+              <li data-step="4"><button type="button"><span class="st-n">04</span><span class="st-t">Rubric graders</span></button><p>LLM and VLM graders score every ad against a written rubric.</p></li>
+              <li data-step="5"><button type="button"><span class="st-n">05</span><span class="st-t">Calibration</span></button><p>Graders are checked against human labels and against each other.</p></li>
+              <li data-step="6"><button type="button"><span class="st-n">06</span><span class="st-t">Hill-climb</span></button><p>Blind side-by-side drafts decide which skill changes to keep; then the loop runs again.</p></li>
+            </ol>
+            <div class="loop-ctrl" hidden data-loop-ctrl>
+              <button type="button" data-loop-prev aria-label="Previous stage">←</button>
+              <span data-loop-status aria-live="polite">Stage 1 of 6</span>
+              <button type="button" data-loop-next aria-label="Next stage">→</button>
+            </div>
+          </div>
         </div>
-        <div class="monitor__bar mono"><span data-monitor-label>Director</span><span class="monitor__rec">● REC</span></div>
-      </div>
-    </section>
-
-
-    <!-- SC.04 — SCREENING ROOM -->
-    <section class="screening" id="screening" data-scene="SC.04 · SCREENING ROOM">
-      <header class="slug" data-slug>
-        <span class="slug__sc mono">SC.04</span>
-        <h2 class="slug__title">Screening room</h2>
-        <p class="slug__line mono" data-type>Int. a dark room — the projector is running</p>
-      </header>
-
-      <div class="screening__intro">
-        <p class="screening__lead" data-reveal>Things I’ve directed with the tools I build: music videos, ads and lyric videos made end to end with OpenArt, Hypit and HyperFrames. Everything loops silently; click a screen for sound.</p>
-        <p class="screening__meta mono" data-reveal>9 reels · 9:16 &amp; 2.39:1<br>Generated, cut and graded by me</p>
-      </div>
-
-      <figure class="feature" data-reveal>
-        <button class="feature__screen" type="button" data-play="wrapper" data-title="Started From the Wrapper" data-kicker="Lyric video · 1:49" data-cursor-text="Play ▶" aria-label="Play Started From the Wrapper">
-          <video muted loop playsinline preload="none" poster="assets/media/wrapper.jpg" data-loop="assets/media/wrapper-loop.mp4"></video>
-          <span class="feature__bars" aria-hidden="true"></span>
-          <span class="feature__play mono"><i aria-hidden="true"></i>Play with sound</span>
-          <span class="feature__rating mono" aria-hidden="true">Feature presentation</span>
-        </button>
-        <figcaption class="feature__cap">
-          <p class="mono">Lyric video · 1:49 · Rap parody</p>
-          <h3 class="feature__title">Started From <em>the Wrapper</em></h3>
-          <p class="feature__desc">An SF-startup rap parody with me as the founder who started from a GPT wrapper. Built three ways — HyperFrames, Hypit, and finally a from-scratch Python renderer — and the raw one won.</p>
-        </figcaption>
+        <figcaption id="fig1-cap"><span class="fig-n">Fig. 1.</span> The evaluation loop for OpenArt’s video agents. Real requests enter from the case bank; each delivered ad is graded against a written rubric by LLM and VLM graders, which are calibrated against human labels and against each other; blind side-by-side drafts then decide which skill changes to keep. <span class="hint">Select a stage, or step through it.</span></figcaption>
       </figure>
 
-      <p class="dailies__label mono" data-reveal>Dailies — vertical</p>
-      <ul class="dailies dailies--tall-row">
-          <li class="daily daily--tall" data-reveal>
-            <button class="daily__screen" type="button" data-play="cant-wait-2028" data-title="Can’t Wait Till 2028" data-kicker="Topical ad · 0:32" data-cursor-text="Play ▶" aria-label="Play Can’t Wait Till 2028">
-              <video muted loop playsinline preload="none" poster="assets/media/cant-wait-2028.jpg" data-loop="assets/media/cant-wait-2028-loop.mp4"></video>
-              <span class="daily__chip mono"><i aria-hidden="true"></i>Play with sound</span>
-              <span class="daily__tc mono" aria-hidden="true">0:32</span>
-            </button>
-            <p class="daily__kind mono">Topical ad</p>
-            <h3 class="daily__title">Can’t Wait Till 2028</h3>
-            <p class="daily__desc">The flying Roadster ships in 2028. I sing upside down in a magenta roadster, hop the traffic jam, and land a music video today.</p>
-          </li>
-          <li class="daily daily--tall" data-reveal>
-            <button class="daily__screen" type="button" data-play="same-song" data-title="Same Song" data-kicker="Ad · 0:52" data-cursor-text="Play ▶" aria-label="Play Same Song">
-              <video muted loop playsinline preload="none" poster="assets/media/same-song.jpg" data-loop="assets/media/same-song-loop.mp4"></video>
-              <span class="daily__chip mono"><i aria-hidden="true"></i>Play with sound</span>
-              <span class="daily__tc mono" aria-hidden="true">0:52</span>
-            </button>
-            <p class="daily__kind mono">Ad</p>
-            <h3 class="daily__title">Same Song</h3>
-            <p class="daily__desc">Raw take on top, finished edit below: the same song goes from bedroom demo to music video.</p>
-          </li>
-          <li class="daily daily--tall" data-reveal>
-            <button class="daily__screen" type="button" data-play="four-days" data-title="Four Days" data-kicker="Ad · 0:36" data-cursor-text="Play ▶" aria-label="Play Four Days">
-              <video muted loop playsinline preload="none" poster="assets/media/four-days.jpg" data-loop="assets/media/four-days-loop.mp4"></video>
-              <span class="daily__chip mono"><i aria-hidden="true"></i>Play with sound</span>
-              <span class="daily__tc mono" aria-hidden="true">0:36</span>
-            </button>
-            <p class="daily__kind mono">Ad</p>
-            <h3 class="daily__title">Four Days</h3>
-            <p class="daily__desc">A creator’s week, day by day: a notebook song becomes a finished Music Video by day four.</p>
-          </li>
-          <li class="daily daily--tall" data-reveal>
-            <button class="daily__screen" type="button" data-play="one-agent" data-title="One Agent" data-kicker="Ad · 0:53" data-cursor-text="Play ▶" aria-label="Play One Agent">
-              <video muted loop playsinline preload="none" poster="assets/media/one-agent.jpg" data-loop="assets/media/one-agent-loop.mp4"></video>
-              <span class="daily__chip mono"><i aria-hidden="true"></i>Play with sound</span>
-              <span class="daily__tc mono" aria-hidden="true">0:53</span>
-            </button>
-            <p class="daily__kind mono">Ad</p>
-            <h3 class="daily__title">One Agent</h3>
-            <p class="daily__desc">Talking head plus motion graphics: one agent replaces the app tangle, from song in to final cut.</p>
-          </li>
-      </ul>
+      <p>Long-form video needed its own instrument. I wrote a cinematography rubric for it and validated it first on a plain question: can it tell a master’s film from an agent’s?<sup class="sn-mark">3</sup><span class="sidenote" role="note"><sup>3</sup>The order matters. The rubric is tested as an instrument before it is allowed to grade any agent; a rubric that cannot separate the two has nothing useful to say about either.</span> Only a rubric that passes that test is worth pointing at the agent’s own output.</p>
 
-      <p class="dailies__label mono" data-reveal>Dailies — widescreen</p>
-      <ul class="dailies dailies--wide-row">
-          <li class="daily daily--wide" data-reveal>
-            <button class="daily__screen" type="button" data-play="midnight-sun" data-silent data-title="Midnight Sun" data-kicker="Spec music video · 3:00" data-cursor-text="Play ▶" aria-label="Play Midnight Sun">
-              <video muted loop playsinline preload="none" poster="assets/media/midnight-sun.jpg" data-loop="assets/media/midnight-sun-loop.mp4"></video>
-              <span class="daily__chip mono"><i aria-hidden="true"></i>Play (picture only)</span>
-              <span class="daily__tc mono" aria-hidden="true">3:00</span>
-            </button>
-            <p class="daily__kind mono">Spec music video</p>
-            <h3 class="daily__title">Midnight Sun</h3>
-            <p class="daily__desc">A road trip under a sun that never sets: the title painted on the tarmac, a laundromat chorus, an eye that holds the sun. Built shot by shot from generated video.<span class="daily__note"> Shown picture only: the track isn’t mine to publish.</span></p>
-          </li>
-          <li class="daily daily--wide" data-reveal>
-            <button class="daily__screen" type="button" data-play="kpop" data-title="K-pop MV test" data-kicker="Model test · 0:30" data-cursor-text="Play ▶" aria-label="Play K-pop MV test">
-              <video muted loop playsinline preload="none" poster="assets/media/kpop.jpg" data-loop="assets/media/kpop-loop.mp4"></video>
-              <span class="daily__chip mono"><i aria-hidden="true"></i>Play with sound</span>
-              <span class="daily__tc mono" aria-hidden="true">0:30</span>
-            </button>
-            <p class="daily__kind mono">Model test</p>
-            <h3 class="daily__title">K-pop MV test</h3>
-            <p class="daily__desc">Cobalt coats and chrome spheres: an original five-section K-pop video, generated end to end with MiniMax H3 Max.</p>
-          </li>
-          <li class="daily daily--wide" data-reveal>
-            <button class="daily__screen" type="button" data-play="kestrel" data-title="One Clumsy Day" data-kicker="Ad pipeline PoC · 0:55" data-cursor-text="Play ▶" aria-label="Play One Clumsy Day">
-              <video muted loop playsinline preload="none" poster="assets/media/kestrel.jpg" data-loop="assets/media/kestrel-loop.mp4"></video>
-              <span class="daily__chip mono"><i aria-hidden="true"></i>Play with sound</span>
-              <span class="daily__tc mono" aria-hidden="true">0:55</span>
-            </button>
-            <p class="daily__kind mono">Ad pipeline PoC</p>
-            <h3 class="daily__title">One Clumsy Day</h3>
-            <p class="daily__desc">One product brief run through a nine-stage ad pipeline: research, script, assets, storyboard, clips, assembly, QA.</p>
-          </li>
-      </ul>
-
-      <div class="vfx" data-reveal>
-        <div class="vfx__head">
-          <p class="dailies__label mono">VFX — before / after</p>
-          <h3 class="vfx__title">Drag the <em>cut</em></h3>
-          <p class="vfx__desc">From OpenArt’s VFX launch: matte the subject, swap the world, redress the wardrobe, keep the shot. Drag across the frame, or use the arrow keys.</p>
-          <button class="btn vfx__play" type="button" data-play="vfx-demo" data-title="VFX — launch demo" data-kicker="VFX · 0:06" data-silent-ok data-magnetic>▶ Watch the transform</button>
-        </div>
-        <div class="compare" data-compare>
-          <img class="compare__img" src="assets/media/vfx-after.jpg" alt="After: the same woman in a sci-fi suit on a hover platform, with a spaceship and alien canyon behind her" width="936" height="624" loading="lazy" decoding="async">
-          <div class="compare__before" aria-hidden="true">
-            <img class="compare__img" src="assets/media/vfx-stage-3.jpg" alt="" data-compare-before width="936" height="624" loading="lazy" decoding="async">
-          </div>
-          <span class="compare__tag compare__tag--before mono" aria-hidden="true" data-compare-tag>Before · Plate swap</span>
-          <span class="compare__tag compare__tag--after mono" aria-hidden="true">After · final</span>
-          <span class="compare__handle" aria-hidden="true"><i>◀</i><i>▶</i></span>
-          <input class="compare__range" type="range" min="0" max="100" value="50" step="0.5" aria-label="Reveal before or after" data-compare-range>
-        </div>
-        <ol class="breakdown mono" aria-label="VFX breakdown, pick a stage to compare">
-          <li><button type="button" class="" data-stage="assets/media/vfx-stage-1.jpg" data-stage-label="Source" aria-label="Compare Source against the final frame"><img src="assets/media/vfx-stage-1.jpg" alt="" loading="lazy" width="936" height="624"><span>01 Source</span></button></li>
-          <li><button type="button" class="" data-stage="assets/media/vfx-stage-2.jpg" data-stage-label="Matte" aria-label="Compare Matte against the final frame"><img src="assets/media/vfx-stage-2.jpg" alt="" loading="lazy" width="936" height="624"><span>02 Matte</span></button></li>
-          <li><button type="button" class="is-active" data-stage="assets/media/vfx-stage-3.jpg" data-stage-label="Plate swap" aria-label="Compare Plate swap against the final frame"><img src="assets/media/vfx-stage-3.jpg" alt="" loading="lazy" width="936" height="624"><span>03 Plate swap</span></button></li>
-          <li><button type="button" class="" data-stage="assets/media/vfx-stage-4.jpg" data-stage-label="New world" aria-label="Compare New world against the final frame"><img src="assets/media/vfx-stage-4.jpg" alt="" loading="lazy" width="936" height="624"><span>04 New world</span></button></li>
-          <li><button type="button" class="" data-stage="assets/media/vfx-stage-5.jpg" data-stage-label="Final" aria-label="Compare Final against the final frame"><img src="assets/media/vfx-stage-5.jpg" alt="" loading="lazy" width="936" height="624"><span>05 Wardrobe · final</span></button></li>
-        </ol>
-      </div>
+      <p>Before OpenArt, I worked on evals for the enterprise agents at Moveworks, in Agent Core.<sup class="sn-mark">4</sup><span class="sidenote" role="note"><sup>4</sup>ServiceNow acquired Moveworks for $2.85B.</span></p>
     </section>
 
-    <!-- SC.05 — THE REEL -->
-    <section class="reel" id="reel" data-scene="SC.05 · THE REEL">
-      <div class="reel__pin" data-reel-pin>
-        <header class="slug slug--reel" data-slug>
-          <span class="slug__sc mono">SC.05</span>
-          <h2 class="slug__title">The reel</h2>
-          <p class="slug__line mono"><span data-type>2021 → now, one frame per chapter</span> <span class="reel__count" aria-hidden="true">Frame <b data-reel-count>01</b> / 07</span></p>
-        </header>
+    <!-- ============ 2 TRAINING ============ -->
+    <section class="sec" id="training" aria-labelledby="training-h">
+      <h2 id="training-h"><span class="secno">2</span>Training</h2>
+      <p class="lede">Evals tell you where a model falls short; training is how you move it. My research has been on reinforcement learning for agents that use tools, and on the infrastructure that makes that kind of RL practical at scale.</p>
 
-        <div class="strip" data-strip>
-          <div class="strip__track" data-strip-track>
-            <ol class="strip__frames">
-              <li class="frame" data-frame style="--a:#ff8a3d;--b:#3b1206">
-                <div class="frame__img"><div class="frame__plate" data-plate><img src="assets/img/reel/01-shenzhen.jpg" alt="" width="1600" height="1200" loading="lazy" decoding="async"><span class="frame__year">’21</span></div></div>
-                <div class="frame__body">
-                  <p class="frame__slug mono">Ext. Shenzhen — Summer 2021</p>
-                  <h3 class="frame__role">Quant research intern</h3>
-                  <p class="frame__org">Bopu Asset <span>&amp;</span> 宝盈基金</p>
-                  <p class="frame__copy">Dug through terabytes of Level-10 and tick data for high-frequency alpha: 15+ factors with IC above 0.05, and a backtester I made 20× faster.</p>
-                  <p class="frame__stat mono"><b>Sharpe 2.0</b> · 30% in three months</p>
-                </div>
-                <span class="frame__edge mono" aria-hidden="true">AL 5221 ▸ 01</span>
-              </li>
-              <li class="frame" data-frame style="--a:#5fb3ff;--b:#06162b">
-                <div class="frame__img"><div class="frame__plate" data-plate><img src="assets/img/reel/02-berkeley.jpg" alt="" width="1600" height="1200" loading="lazy" decoding="async"><span class="frame__year frame__year--range">’21–22</span></div></div>
-                <div class="frame__body">
-                  <p class="frame__slug mono">Ext. Berkeley — 2021–22</p>
-                  <h3 class="frame__role">Exchange year, Statistics &amp; CS</h3>
-                  <p class="frame__org">UC Berkeley</p>
-                  <p class="frame__copy">A year of deep learning — image captioning with RNNs and LSTMs, style transfer, transformers — and a first taste of the Bay.</p>
-                  <p class="frame__stat mono"><b>First</b> neural nets, first Bay Area winter</p>
-                </div>
-                <span class="frame__edge mono" aria-hidden="true">AL 5221 ▸ 02</span>
-              </li>
-              <li class="frame" data-frame style="--a:#e8372a;--b:#2a0705">
-                <div class="frame__img"><div class="frame__plate" data-plate><img src="assets/img/reel/03-madison.jpg" alt="" width="1600" height="1200" loading="lazy" decoding="async"><span class="frame__year frame__year--range">’22–24</span></div></div>
-                <div class="frame__body">
-                  <p class="frame__slug mono">Int. Madison — 2022–24</p>
-                  <h3 class="frame__role">B.S. Computer Science, trading club president</h3>
-                  <p class="frame__org">UW–Madison <span>·</span> Cardinal Trading Group</p>
-                  <p class="frame__copy">Wrote an operating system’s worth of C, and ran the trading club — now Traders at Wisconsin — where our news-sentiment strategy backtested at 30% a year.</p>
-                  <p class="frame__stat mono"><b>30% / yr</b> sentiment backtest</p>
-                </div>
-                <span class="frame__edge mono" aria-hidden="true">AL 5221 ▸ 03</span>
-              </li>
-              <li class="frame" data-frame style="--a:#ffd166;--b:#1f1702">
-                <div class="frame__img"><div class="frame__plate" data-plate><img src="assets/img/reel/04-seattle.jpg" alt="" width="1600" height="1200" loading="lazy" decoding="async"><span class="frame__year">’23</span></div></div>
-                <div class="frame__body">
-                  <p class="frame__slug mono">Int. Expedia, Seattle — Summer 2023</p>
-                  <h3 class="frame__role">Software engineer intern</h3>
-                  <p class="frame__org">Expedia Group</p>
-                  <p class="frame__copy">Built a real-time authoring and preview tool for the cards on the Vrbo homepage — React, GraphQL, TypeScript, MongoDB.</p>
-                  <p class="frame__stat mono"><b>400K+</b> views · 11.25% CTR</p>
-                </div>
-                <span class="frame__edge mono" aria-hidden="true">AL 5221 ▸ 04</span>
-              </li>
-              <li class="frame" data-frame style="--a:#b6ff5c;--b:#0f1a02">
-                <div class="frame__img"><div class="frame__plate" data-plate><img src="assets/img/reel/05-mountain-view.jpg" alt="" width="1600" height="1200" loading="lazy" decoding="async"><span class="frame__year">’24</span></div></div>
-                <div class="frame__body">
-                  <p class="frame__slug mono">Int. Mountain View — 2024</p>
-                  <h3 class="frame__role">Co-founder</h3>
-                  <p class="frame__org">Vizzy Labs</p>
-                  <p class="frame__copy">Building Google for TikTok: video search, VLMs, vision RAG, and the ML infra underneath it.</p>
-                  <p class="frame__stat mono"><b>$2M</b> pre-seed</p>
-                </div>
-                <span class="frame__edge mono" aria-hidden="true">AL 5221 ▸ 05</span>
-              </li>
-              <li class="frame" data-frame style="--a:#8f7bff;--b:#0e0a2b">
-                <div class="frame__img"><div class="frame__plate" data-plate><img src="assets/img/reel/06-bay-area.jpg" alt="" width="1600" height="1200" loading="lazy" decoding="async"><span class="frame__year frame__year--range">’24–26</span></div></div>
-                <div class="frame__body">
-                  <p class="frame__slug mono">Int. Moveworks, Bay Area — 2024–26</p>
-                  <h3 class="frame__role">Software engineer, Agent Core</h3>
-                  <p class="frame__org">Moveworks</p>
-                  <p class="frame__copy">Interned on Broca in 2024, came back to build work agents for every employee: QuickGPT, evals, CodeAct, structured data analysis, data-viz artifacts, web search.</p>
-                  <p class="frame__stat mono"><b>$2.85B</b> · acquired by ServiceNow</p>
-                </div>
-                <span class="frame__edge mono" aria-hidden="true">AL 5221 ▸ 06</span>
-              </li>
-              <li class="frame frame--now" data-frame style="--a:#ff4122;--b:#1a0603">
-                <div class="frame__img"><div class="frame__plate" data-plate><img src="assets/img/reel/07-redwood-city.jpg" alt="" width="1600" height="1200" loading="lazy" decoding="async"><span class="frame__year">Now</span></div></div>
-                <div class="frame__body">
-                  <p class="frame__slug mono">Int. OpenArt, Redwood City — Now</p>
-                  <h3 class="frame__role">Software engineer</h3>
-                  <p class="frame__org">OpenArt</p>
-                  <p class="frame__copy">Music Video, Smart Shot, Director, Lyric Video, Viral Presets, VFX, Visualizer and model integrations.</p>
-                  <p class="frame__stat mono"><b>● Now playing</b></p>
-                </div>
-                <span class="frame__edge mono" aria-hidden="true">AL 5221 ▸ 07</span>
-              </li>
-            </ol>
+      <h3><span class="subno">2.1</span>RL fine-tuning with tools</h3>
+      <p>In Agent-R1 RFT <a class="cite" href="#ref-3" aria-label="Reference 3">[3]</a> I RL fine-tuned DeepSeek-R1-Distill-Qwen-1.5B on GSM8K, giving it a Python sandbox and Wolfram Alpha as tools. The goal was better planning, better multi-turn play and better tool calls from a small model, learned from reward rather than imitation.</p>
+
+      <h3><span class="subno">2.2</span>Decoupled RL infrastructure</h3>
+      <p>Echo <a class="cite" href="#ref-2" aria-label="Reference 2">[2]</a>, which I co-authored, decouples inference from training for large-scale RL alignment. Rollouts run asynchronously on “inference swarms” of commodity edge devices while training happens elsewhere, and the result matches a co-located Verl baseline.</p>
+
+      <h3><span class="subno">2.3</span>Learning from failure</h3>
+      <p>AOI <a class="cite" href="#ref-1" aria-label="Reference 1">[1]</a>, also co-authored, is a trainable multi-agent SRE framework for autonomous cloud diagnosis. It pairs GRPO with a failure-trajectory evolver, so that the runs which went wrong become training signal instead of waste. On AIOpsLab it reaches 66.3% best@5, against 41.9% for the prior state of the art (Fig.&nbsp;2).</p>
+
+      <figure class="fig fig-aoi" id="fig-2">
+        <svg viewBox="0 0 640 196" role="img" aria-labelledby="fig2-cap" class="aoi-svg">
+          <g class="grid">
+            <line x1="170" y1="22" x2="170" y2="150"/><line x1="282.5" y1="22" x2="282.5" y2="150"/><line x1="395" y1="22" x2="395" y2="150"/><line x1="507.5" y1="22" x2="507.5" y2="150"/><line x1="620" y1="22" x2="620" y2="150"/>
+          </g>
+          <g class="ticks">
+            <text x="170" y="170" text-anchor="middle">0</text><text x="282.5" y="170" text-anchor="middle">25</text><text x="395" y="170" text-anchor="middle">50</text><text x="507.5" y="170" text-anchor="middle">75</text><text x="620" y="170" text-anchor="middle">100</text>
+            <text x="620" y="190" text-anchor="end" class="axis-t">best@5 success on AIOpsLab (%)</text>
+          </g>
+          <text x="0" y="60" class="bar-lab">AOI <tspan class="bar-sub">(ours)</tspan></text>
+          <rect x="170" y="40" width="298.35" height="32" class="bar bar-on"/>
+          <text x="476" y="61" class="bar-val">66.3</text>
+          <text x="0" y="118" class="bar-lab">Prior SOTA</text>
+          <rect x="170" y="98" width="188.55" height="32" class="bar"/>
+          <text x="366" y="119" class="bar-val">41.9</text>
+          <line x1="358.55" y1="30" x2="358.55" y2="98" class="delta"/>
+          <line x1="468.35" y1="30" x2="468.35" y2="40" class="delta"/>
+          <line x1="358.55" y1="30" x2="468.35" y2="30" class="delta"/>
+          <text x="413.45" y="24" text-anchor="middle" class="delta-t">+24.4 pts</text>
+        </svg>
+        <figcaption id="fig2-cap"><span class="fig-n">Fig. 2.</span> Best@5 success on AIOpsLab for AOI <a class="cite" href="#ref-1" aria-label="Reference 1">[1]</a> and the prior state of the art, as reported in the paper. Only the two published numbers are drawn; the gap is their difference.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ 3 AGENTS ============ -->
+    <section class="sec" id="agents" aria-labelledby="agents-h">
+      <h2 id="agents-h"><span class="secno">3</span>Agents</h2>
+      <figure class="marginfig" id="fig-3">
+        <div class="vfx" data-vfx>
+          <img src="assets/media/vfx-demo.jpg" width="936" height="624" alt="VFX demo still: a woman in a sci-fi suit standing on a hovering platform in a grassy valley, a spacecraft behind her." loading="lazy">
+          <video muted loop playsinline preload="none" data-src="assets/media/vfx-demo.mp4" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <figcaption><span class="fig-n">Fig. 3.</span> VFX, before → after. Effects that used to need a compositor and a weekend. 6&nbsp;s, no sound. <a href="assets/media/vfx-demo.mp4">Open clip</a></figcaption>
+      </figure>
+
+      <p class="lede">The agents I build are AIGC agents: they take a conversation and return finished media. The largest of them is Ads Director, an ad-making agent that is now live inside OpenArt’s Director.</p>
+
+      <p>You describe the product and what the ad should do. Ads Director researches the format, writes the script, generates the footage, sets type and motion, and renders a finished cut that you can keep editing in conversation. I took it from tech design to launch between October and November 2026, then improved it in rounds from real sessions.<sup class="sn-mark">5</sup><span class="sidenote" role="note"><sup>5</sup>OpenArt is ranked #12 among consumer gen-AI apps in a16z’s Top 100, and is one of five companies in the 2026 Disney Accelerator.</span></p>
+
+      <p>Table&nbsp;1 lists what I have shipped at OpenArt since April 2026, most important first. The rest of the work is integrating new models into these products, and the evals behind all of them.</p>
+
+      <div class="table-wrap wide">
+        <table class="booktabs shipped" aria-describedby="tab1-cap">
+          <caption id="tab1-cap"><span class="fig-n">Table 1.</span> Systems shipped at OpenArt, ordered by significance. Bold marks the flagship.</caption>
+          <thead><tr><th scope="col" class="c-n">No.</th><th scope="col">System</th><th scope="col">What it does</th><th scope="col" class="c-ref">See</th></tr></thead>
+          <tbody>
+            <tr class="best"><td class="c-n">1</td><th scope="row">Ads Director</th><td>The ad-making agent, live inside Director (Dec 2026). Built from tech design to launch in Oct–Nov 2026, then improved in rounds from real sessions.</td><td class="c-ref"><a href="#agents">§3</a></td></tr>
+            <tr><td class="c-n">2</td><th scope="row">Evals</th><td>The eval loop for OpenArt’s video agents.</td><td class="c-ref"><a href="#fig-1">Fig. 1</a></td></tr>
+            <tr><td class="c-n">3</td><th scope="row">Director</th><td>Vibe-direct a film up to five minutes long, from one conversation.</td><td class="c-ref">—</td></tr>
+            <tr><td class="c-n">4</td><th scope="row">Smart Shot</th><td>One call renders a whole production sheet: shot list, lenses, camera moves, storyboard.</td><td class="c-ref">—</td></tr>
+            <tr><td class="c-n">5</td><th scope="row">Music Video</th><td>Hand it a track, get back a music video cut to the beat.</td><td class="c-ref"><a href="#films">§4</a></td></tr>
+            <tr><td class="c-n">6</td><th scope="row">Lyric Video</th><td>Upload a song, choose the look, decide how every word should move.</td><td class="c-ref">—</td></tr>
+            <tr><td class="c-n">7</td><th scope="row">Visualizer</th><td>Audio-reactive visuals that move with every track.</td><td class="c-ref">—</td></tr>
+            <tr><td class="c-n">8</td><th scope="row">VFX</th><td>Effects that used to need a compositor and a weekend.</td><td class="c-ref"><a href="#fig-3">Fig. 3</a></td></tr>
+            <tr><td class="c-n">9</td><th scope="row">Viral Presets</th><td>Short-form formats that already work, ready to remix with your own shots.</td><td class="c-ref">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Before OpenArt, in Agent Core at Moveworks, I built work agents meant for every employee: QuickGPT, CodeAct, structured data analysis, data-viz artifacts and web search. And before that, at Vizzy Labs, which I co-founded, we were building Google for TikTok: video search with VLMs and vision RAG, and the ML infrastructure underneath.</p>
+    </section>
+
+    <!-- ============ 4 FILMS ============ -->
+    <section class="sec" id="films" aria-labelledby="films-h">
+      <h2 id="films-h"><span class="secno">4</span>Films</h2>
+      <p class="lede">These films were made with the agents and models above. They are where a rubric meets the eye: a score can say that a cut is well paced, but only watching it tells you whether it lands.</p>
+      <p>Two are spec music videos for songs we do not hold the rights to, so their files carry no audio and they play as picture only. Select any figure to play the full cut.</p>
+
+      <figure class="fig wide films" id="fig-4">
+        <div class="film-grid">
+          <figure class="film" data-film="drivers-license" data-fig="4a" data-title="drivers license" data-kind="Spec music video" data-length="4:07" data-ar="16/9" data-sound="picture">
+            <a class="film-open" href="assets/media/drivers-license.mp4" data-film-open aria-label="Play drivers license, spec music video, 4:07, picture only">
+              <img src="assets/media/drivers-license.jpg" width="1280" height="720" alt="" loading="lazy">
+              <video muted loop playsinline preload="none" data-src="assets/media/drivers-license-loop.mp4" aria-hidden="true" tabindex="-1"></video>
+              <span class="film-tag">picture only</span><span class="film-len">4:07</span><span class="film-play" aria-hidden="true"></span>
+            </a>
+            <figcaption><span class="sub">(a)</span> <b>drivers license</b> <span class="meta">Spec music video · 4:07 · picture only · Dec 2026</span> <span class="line">Red monochrome, a top-down pool of light in an empty lot, a green gas station: she passes her test, he doesn’t pick up. Art-directed from aesthetic search.</span></figcaption>
+          </figure>
+          <figure class="film" data-film="from-the-start" data-fig="4b" data-title="From the Start" data-kind="Spec music video" data-length="2:50" data-ar="16/9" data-sound="picture">
+            <a class="film-open" href="assets/media/from-the-start.mp4" data-film-open aria-label="Play From the Start, spec music video, 2:50, picture only">
+              <img src="assets/media/from-the-start.jpg" width="1280" height="720" alt="" loading="lazy">
+              <video muted loop playsinline preload="none" data-src="assets/media/from-the-start-loop.mp4" aria-hidden="true" tabindex="-1"></video>
+              <span class="film-tag">picture only</span><span class="film-len">2:50</span><span class="film-play" aria-hidden="true"></span>
+            </a>
+            <figcaption><span class="sub">(b)</span> <b>From the Start</b> <span class="meta">Spec music video · 2:50 · picture only · Nov 2026</span> <span class="line">June daydreams movie-musical sets — a paper moon, a jazz club, a cardboard sea — while her friend folds a napkin into a flower.</span></figcaption>
+          </figure>
+          <figure class="film" data-film="duimian" data-fig="4c" data-title="Across 对面" data-kind="Dialogue short" data-length="1:02" data-ar="16/9" data-sound="sound">
+            <a class="film-open" href="assets/media/duimian.mp4" data-film-open aria-label="Play Across 对面, dialogue short, 1:02, with sound">
+              <img src="assets/media/duimian.jpg" width="1280" height="720" alt="" loading="lazy">
+              <video muted loop playsinline preload="none" data-src="assets/media/duimian-loop.mp4" aria-hidden="true" tabindex="-1"></video>
+              <span class="film-len">1:02</span><span class="film-play" aria-hidden="true"></span>
+            </a>
+            <figcaption><span class="sub">(c)</span> <b>Across 对面</b> <span class="meta">Dialogue short · 1:02 · sound · Nov 2026</span> <span class="line">Two people, one bare table, one minute of Mandarin dialogue; every cut planned in previs before a frame was generated.</span></figcaption>
+          </figure>
+          <figure class="film" data-film="wrapper" data-fig="4d" data-title="Started From the Wrapper" data-kind="Lyric video, rap parody" data-length="1:49" data-ar="16/9" data-sound="sound">
+            <a class="film-open" href="assets/media/wrapper.mp4" data-film-open aria-label="Play Started From the Wrapper, lyric video, 1:49, with sound">
+              <img src="assets/media/wrapper.jpg" width="1280" height="720" alt="" loading="lazy">
+              <video muted loop playsinline preload="none" data-src="assets/media/wrapper-loop.mp4" aria-hidden="true" tabindex="-1"></video>
+              <span class="film-len">1:49</span><span class="film-play" aria-hidden="true"></span>
+            </a>
+            <figcaption><span class="sub">(d)</span> <b>Started From the Wrapper</b> <span class="meta">Lyric video, rap parody · 1:49 · sound · Oct 2026</span> <span class="line">An SF-startup rap parody with me as the founder who started from a GPT wrapper. Built three ways — two video frameworks and a from-scratch Python renderer — and the raw one won.</span></figcaption>
+          </figure>
+          <figure class="film film-v" data-film="cant-wait-2028" data-fig="4e" data-title="Can’t Wait Till 2028" data-kind="Topical ad" data-length="0:32" data-ar="9/16" data-sound="sound">
+            <a class="film-open" href="assets/media/cant-wait-2028.mp4" data-film-open aria-label="Play Can’t Wait Till 2028, topical ad, 0:32, with sound">
+              <img src="assets/media/cant-wait-2028.jpg" width="720" height="1280" alt="" loading="lazy">
+              <video muted loop playsinline preload="none" data-src="assets/media/cant-wait-2028-loop.mp4" aria-hidden="true" tabindex="-1"></video>
+              <span class="film-len">0:32</span><span class="film-play" aria-hidden="true"></span>
+            </a>
+            <figcaption><span class="sub">(e)</span> <b>Can’t Wait Till 2028</b> <span class="meta">Topical ad · 0:32 · 9:16 · Oct 2026</span> <span class="line">The flying Roadster ships in 2028. I sing upside down in a magenta roadster, hop the traffic jam, and land a music video today.</span></figcaption>
+          </figure>
+          <figure class="film film-v" data-film="same-song" data-fig="4f" data-title="Same Song" data-kind="Ad" data-length="0:52" data-ar="9/16" data-sound="sound">
+            <a class="film-open" href="assets/media/same-song.mp4" data-film-open aria-label="Play Same Song, ad, 0:52, with sound">
+              <img src="assets/media/same-song.jpg" width="720" height="1280" alt="" loading="lazy">
+              <video muted loop playsinline preload="none" data-src="assets/media/same-song-loop.mp4" aria-hidden="true" tabindex="-1"></video>
+              <span class="film-len">0:52</span><span class="film-play" aria-hidden="true"></span>
+            </a>
+            <figcaption><span class="sub">(f)</span> <b>Same Song</b> <span class="meta">Ad · 0:52 · 9:16 · Oct 2026</span> <span class="line">Raw take on top, finished edit below: the same song goes from bedroom demo to music video.</span></figcaption>
+          </figure>
+          <div class="film-note">
+            <p class="fig-n">Fig. 4.</p>
+            <p>Six films made with OpenArt’s agents and models, October to December 2026. Panels (a)–(d) are 16:9; (e) and (f) are vertical 9:16 ads.</p>
+            <p>Each panel carries a six-second silent loop; select it for the full cut. Panels (a) and (b) are <em>picture only</em>: the files have no audio track and play muted.</p>
+            <table class="film-index">
+              <caption class="vh">Index of films in Fig. 4</caption>
+              <thead><tr><th scope="col">Panel</th><th scope="col">Title</th><th scope="col" class="num">Length</th><th scope="col">Audio</th></tr></thead>
+              <tbody>
+                <tr><td>(a)</td><th scope="row"><a href="assets/media/drivers-license.mp4" data-open-film="drivers-license">drivers license</a></th><td class="num">4:07</td><td>picture only</td></tr>
+                <tr><td>(b)</td><th scope="row"><a href="assets/media/from-the-start.mp4" data-open-film="from-the-start">From the Start</a></th><td class="num">2:50</td><td>picture only</td></tr>
+                <tr><td>(c)</td><th scope="row"><a href="assets/media/duimian.mp4" data-open-film="duimian">Across 对面</a></th><td class="num">1:02</td><td>sound</td></tr>
+                <tr><td>(d)</td><th scope="row"><a href="assets/media/wrapper.mp4" data-open-film="wrapper">Started From the Wrapper</a></th><td class="num">1:49</td><td>sound</td></tr>
+                <tr><td>(e)</td><th scope="row"><a href="assets/media/cant-wait-2028.mp4" data-open-film="cant-wait-2028">Can’t Wait Till 2028</a></th><td class="num">0:32</td><td>sound</td></tr>
+                <tr><td>(f)</td><th scope="row"><a href="assets/media/same-song.mp4" data-open-film="same-song">Same Song</a></th><td class="num">0:52</td><td>sound</td></tr>
+              </tbody>
+              <tfoot><tr><td></td><th scope="row">Total running time</th><td class="num">11:12</td><td></td></tr></tfoot>
+            </table>
           </div>
         </div>
-        <p class="reel__hint mono" aria-hidden="true">Swipe the strip →</p>
+      </figure>
+    </section>
+
+    <!-- ============ 5 QUANT ============ -->
+    <section class="sec" id="quant" aria-labelledby="quant-h">
+      <h2 id="quant-h"><span class="secno">5</span>Quant</h2>
+      <p class="lede">I started out in quantitative research. It is the same discipline as evals, pointed at markets: a signal is only as good as the test that tried hardest to break it.</p>
+      <p>The work is summarised in Table&nbsp;2. In 2021 I was a quant research intern at Bopu Asset and 宝盈基金 in Shenzhen; at UW–Madison I was president of the trading club; and Congress Tracker produced follow-the-Congress trading signals, paper-traded with Cardinal Trading Group.</p>
+
+      <div class="table-wrap wide">
+        <table class="booktabs quant stack" aria-describedby="tab2-cap">
+          <caption id="tab2-cap"><span class="fig-n">Table 2.</span> Quantitative research. Figures are as reported at the time; backtests and paper trades are labelled as such.</caption>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Method and data</th><th scope="col" class="num">Reported</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-label="Setting">Bopu Asset &amp; 宝盈基金<span class="cell-sub">Quant research intern · Shenzhen · 2021</span></th><td data-label="Method and data">15+ high-frequency factors from Level-10 and tick data; a backtester made 20× faster.</td><td class="num" data-label="Reported">IC &gt; 0.05 per factor<br>Sharpe 2.0</td></tr>
+            <tr><th scope="row" data-label="Setting">UW–Madison trading club<span class="cell-sub">President · now Traders at Wisconsin</span></th><td data-label="Method and data">A news-sentiment trading strategy.</td><td class="num" data-label="Reported">30% a year, backtested</td></tr>
+            <tr><th scope="row" data-label="Setting">Congress Tracker<span class="cell-sub">Trading signals</span></th><td data-label="Method and data">Follow-the-Congress trading signals.</td><td class="num" data-label="Reported">Paper-traded with Cardinal Trading Group</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- SC.06 — BY THE NUMBERS -->
-    <section class="numbers" id="numbers" data-scene="SC.06 · BY THE NUMBERS">
-      <header class="slug" data-slug>
-        <span class="slug__sc mono">SC.06</span>
-        <h2 class="slug__title">By the numbers</h2>
-        <p class="slug__line mono" data-type>Insert — a ticker tape, rolling</p>
-      </header>
+    <!-- ============ 6 RELATED WORK + REFERENCES ============ -->
+    <section class="sec" id="related" aria-labelledby="related-h">
+      <h2 id="related-h"><span class="secno">6</span>Related work</h2>
+      <p>The two papers <a class="cite" href="#ref-1" aria-label="Reference 1">[1]</a> <a class="cite" href="#ref-2" aria-label="Reference 2">[2]</a> are the research behind Section&nbsp;2. The rest of the list is work done at hackathons and on weekends, and most of it rhymes with the day job. Viral Lab <a class="cite" href="#ref-4" aria-label="Reference 4">[4]</a> scores what makes a short go viral and writes a remix brief from it; ToolsGuru <a class="cite" href="#ref-5" aria-label="Reference 5">[5]</a> lets an agent generate and deploy the APIs it needs on the fly; TokGen <a class="cite" href="#ref-6" aria-label="Reference 6">[6]</a> and NewsGPT <a class="cite" href="#ref-7" aria-label="Reference 7">[7]</a> are retrieval systems over trends and live news. The oldest entry <a class="cite" href="#ref-8" aria-label="Reference 8">[8]</a> is the systems coursework that taught me how a machine actually runs.</p>
 
-      <ul class="stats">
-        <li class="stat stat--xl" data-reveal>
-          <span class="stat__value" data-odo>$2.85B</span>
-          <span class="stat__label">ServiceNow’s acquisition of Moveworks, where I built agents.</span>
-        </li>
-        <li class="stat" data-reveal>
-          <span class="stat__value" data-odo>#12</span>
-          <span class="stat__label">OpenArt in a16z’s Top 100 Gen AI consumer apps, by monthly revenue.</span>
-        </li>
-        <li class="stat" data-reveal>
-          <span class="stat__value" data-odo>$2M</span>
-          <span class="stat__label">Pre-seed raised for Vizzy Labs.</span>
-        </li>
-        <li class="stat" data-reveal>
-          <span class="stat__value" data-odo>2.0</span>
-          <span class="stat__label">Sharpe ratio on my first quant strategy.</span>
-        </li>
-        <li class="stat" data-reveal>
-          <span class="stat__value" data-odo>441</span>
-          <span class="stat__label">LeetCode problems solved, back when that was the job.</span>
-        </li>
+      <h3 class="refs-h" id="references">References</h3>
+      <ol class="refs">
+        <li id="ref-1"><span class="ref-n">[1]</span><span class="ref-b"><b>Turning Failed Trajectories into Training Signals for Autonomous Cloud Diagnosis</b> (AOI). Co-authored. <i>arXiv:2603.03378</i>, 2026. A trainable multi-agent SRE framework with GRPO and a failure-trajectory evolver; 66.3% best@5 on AIOpsLab vs. 41.9% for the prior state of the art. <a href="https://arxiv.org/abs/2603.03378">arxiv.org/abs/2603.03378</a></span></li>
+        <li id="ref-2"><span class="ref-n">[2]</span><span class="ref-b"><b>Echo: Decoupling Inference and Training for Large-Scale RL Alignment on Heterogeneous Swarms.</b> Co-authored. <i>arXiv:2508.05387</i>, 2025. Decentralized asynchronous RL: rollouts on commodity edge inference swarms, training elsewhere, matching a co-located Verl baseline. <a href="https://arxiv.org/abs/2508.05387">arxiv.org/abs/2508.05387</a></span></li>
+        <li id="ref-3"><span class="ref-n">[3]</span><span class="ref-b"><b>Agent-R1 RFT.</b> Software, 2025. RL fine-tuning of DeepSeek-R1-Distill-Qwen-1.5B on GSM8K with a Python sandbox and Wolfram Alpha as tools. <a href="https://github.com/Alfr3doK1ng/Agent-R1">github.com/Alfr3doK1ng/Agent-R1</a></span></li>
+        <li id="ref-4"><span class="ref-n">[4]</span><span class="ref-b"><b>Viral Lab.</b> Codex Hackathon, 2026. Scores a viral short’s “DNA” and writes a five-shot remix brief. <a href="https://github.com/Alfr3doK1ng/viral-lab-codex-hackathon">github.com/Alfr3doK1ng/viral-lab-codex-hackathon</a></span></li>
+        <li id="ref-5"><span class="ref-n">[5]</span><span class="ref-b"><b>ToolsGuru.</b> ElevenLabs × a16z hackathon, 2025. Generates and deploys APIs for your agent on the fly. <a href="https://github.com/Alfr3doK1ng/ToolsGuru_PICA">github.com/Alfr3doK1ng/ToolsGuru_PICA</a></span></li>
+        <li id="ref-6"><span class="ref-n">[6]</span><span class="ref-b"><b>TokGen.</b> Software, 2024. Trend-driven TikTok scripts from Whisper, Gemini and fusion retrieval. <a href="https://github.com/Alfr3doK1ng/TokGen">github.com/Alfr3doK1ng/TokGen</a></span></li>
+        <li id="ref-7"><span class="ref-n">[7]</span><span class="ref-b"><b>NewsGPT.</b> Software, 2024. Q&amp;A over live headlines: Kafka into Pinecone, answered with LangChain. <a href="https://github.com/Alfr3doK1ng/NewsGPT">github.com/Alfr3doK1ng/NewsGPT</a></span></li>
+        <li id="ref-8"><span class="ref-n">[8]</span><span class="ref-b"><b>xv6 &amp; friends.</b> Coursework, 2023. A shell, an MLFQ scheduler, an HTTP proxy and a log-structured file system, in C. <a href="https://github.com/Alfr3doK1ng/CS537-Fall-23">github.com/Alfr3doK1ng/CS537-Fall-23</a></span></li>
+      </ol>
+    </section>
+
+    <!-- ============ APPENDIX ============ -->
+    <section class="sec appendix" id="appendix" aria-labelledby="appendix-h">
+      <h2 id="appendix-h"><span class="secno">A</span>Career</h2>
+      <div class="table-wrap wide">
+        <table class="booktabs career stack" aria-describedby="tab3-cap">
+          <caption id="tab3-cap"><span class="fig-n">Table A1.</span> Positions and education, most recent first.</caption>
+          <thead><tr><th scope="col" class="c-when">When</th><th scope="col">Role</th><th scope="col">Where</th><th scope="col">Notes</th></tr></thead>
+          <tbody>
+            <tr class="best"><td class="c-when" data-label="When">Apr 2026 → now</td><th scope="row" data-label="Role">Software engineer</th><td data-label="Where">OpenArt</td><td data-label="Notes">Ads Director, Director, Music Video, Smart Shot, Lyric Video, Viral Presets, VFX, Visualizer, model integrations, and the evals behind them.</td></tr>
+            <tr><td class="c-when" data-label="When">2024 – 2026</td><th scope="row" data-label="Role">Software engineer, Agent Core</th><td data-label="Where">Moveworks</td><td data-label="Notes">Interned on Broca in 2024, then came back to build work agents for every employee: QuickGPT, evals, CodeAct, structured data analysis, data-viz artifacts, web search. ServiceNow acquired Moveworks for $2.85B.</td></tr>
+            <tr><td class="c-when" data-label="When">2024</td><th scope="row" data-label="Role">Co-founder</th><td data-label="Where">Vizzy Labs</td><td data-label="Notes">Building Google for TikTok: video search, VLMs, vision RAG and the ML infra underneath. $2M pre-seed.</td></tr>
+            <tr><td class="c-when" data-label="When">2023</td><th scope="row" data-label="Role">Software engineer intern</th><td data-label="Where">Expedia Group</td><td data-label="Notes">A real-time authoring and preview tool for the cards on the Vrbo homepage: 400K+ views, 11.25% CTR.</td></tr>
+            <tr><td class="c-when" data-label="When">2022 – 2024</td><th scope="row" data-label="Role">B.S. Computer Science</th><td data-label="Where">UW–Madison</td><td data-label="Notes">An operating system’s worth of C <a class="cite" href="#ref-8" aria-label="Reference 8">[8]</a>; president of the trading club.</td></tr>
+            <tr><td class="c-when" data-label="When">2021 – 2022</td><th scope="row" data-label="Role">Exchange year, Statistics &amp; CS</th><td data-label="Where">UC Berkeley</td><td data-label="Notes">Image captioning with RNNs and LSTMs, style transfer, transformers.</td></tr>
+            <tr><td class="c-when" data-label="When">2021</td><th scope="row" data-label="Role">Quant research intern</th><td data-label="Where">Bopu Asset &amp; 宝盈基金</td><td data-label="Notes">High-frequency factors and a faster backtester; see <a href="#quant">§5</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="app-b"><span class="subno">B</span>Interests</h3>
+      <p>Self-improving agents, backtesting and paper trading, reading papers, hackathons, competitive programming, and Counter-Strike (FACEIT level&nbsp;8).</p>
+    </section>
+
+    <!-- ============ CORRESPONDENCE ============ -->
+    <footer class="sec correspondence" id="correspondence" aria-labelledby="corr-h">
+      <h2 id="corr-h" class="corr-h">Correspondence</h2>
+      <p class="corr-line">Correspondence should be addressed to Hanzhe “Alfred” Long, Bay Area.</p>
+      <ul class="corr-links">
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/alfred-long/">linkedin.com/in/alfred-long</a></li>
+        <li><span>GitHub</span><a href="https://github.com/Alfr3doK1ng">github.com/Alfr3doK1ng</a></li>
+        <li><span>Instagram</span><a href="https://www.instagram.com/_alfredoking/">instagram.com/_alfredoking</a></li>
       </ul>
-    </section>
+      <p class="colophon">Set in Newsreader, IBM Plex Sans and IBM Plex Mono. © 2026 Hanzhe Long · <a href="./">alfredcodes.icu</a></p>
+    </footer>
 
-    <!-- SC.07 — B-SIDES -->
-    <section class="bsides" id="bsides" data-scene="SC.07 · B-SIDES">
-      <header class="slug" data-slug>
-        <span class="slug__sc mono">SC.07</span>
-        <h2 class="slug__title">B-sides</h2>
-        <p class="slug__line mono" data-type>Contact sheet — hackathons, side projects, coursework</p>
-      </header>
-
-      <ul class="sheet">
-        <li class="shot shot--select" data-reveal>
-          <a href="https://github.com/Alfr3doK1ng/viral-lab-codex-hackathon" target="_blank" rel="noopener" data-cursor-text="Open ↗">
-            <div class="shot__thumb th th--viral" aria-hidden="true"><i></i><i></i><i></i></div>
-            <p class="shot__meta mono"><span>14A</span><span>2026</span></p>
-            <h3 class="shot__title">Viral Lab</h3>
-            <p class="shot__desc">Codex Hackathon: scores a viral short’s “DNA”, convenes an agent committee, and writes a five-shot remix brief with a playable preview.</p>
-            <p class="shot__tags mono">TypeScript · Agents</p>
-            <svg class="shot__mark" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 36 C120 6 238 10 276 52 C306 92 280 168 196 186 C112 202 22 176 14 116 C8 72 52 42 118 26 C150 18 190 20 214 30" /></svg>
-            <span class="shot__stamp mono" aria-hidden="true">Select</span>
-          </a>
-          <p class="shot__links mono"><a href="https://github.com/Alfr3doK1ng/viral-lab-codex-hackathon" target="_blank" rel="noopener">GitHub ↗</a></p>
-        </li>
-        <li class="shot" data-reveal>
-          <a href="https://github.com/Alfr3doK1ng/TokGen" target="_blank" rel="noopener" data-cursor-text="Open ↗">
-            <div class="shot__thumb th th--wave" aria-hidden="true"><i></i></div>
-            <p class="shot__meta mono"><span>14B</span><span>2024</span><span>★ 7</span></p>
-            <h3 class="shot__title">TokGen</h3>
-            <p class="shot__desc">Video understanding before the VLM era (very hardcore): trend-driven TikTok scripts from Whisper, Gemini and LlamaIndex fusion retrieval.</p>
-            <p class="shot__tags mono">Python · RAG</p>
-            <svg class="shot__mark" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 36 C120 6 238 10 276 52 C306 92 280 168 196 186 C112 202 22 176 14 116 C8 72 52 42 118 26 C150 18 190 20 214 30" /></svg>
-          </a>
-          <p class="shot__links mono"><a href="https://devpost.com/software/tokgen" target="_blank" rel="noopener">Devpost ↗</a> <a href="https://github.com/Alfr3doK1ng/TokGen" target="_blank" rel="noopener">GitHub ↗</a></p>
-        </li>
-        <li class="shot" data-reveal>
-          <a href="https://github.com/Alfr3doK1ng/NewsGPT" target="_blank" rel="noopener" data-cursor-text="Open ↗">
-            <div class="shot__thumb th th--news" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <p class="shot__meta mono"><span>15A</span><span>2024</span><span>★ 6</span></p>
-            <h3 class="shot__title">NewsGPT</h3>
-            <p class="shot__desc">Q&amp;A over the latest headlines: news streams through Kafka into Pinecone, answered with LangChain and ChatGPT.</p>
-            <p class="shot__tags mono">Python · Kafka</p>
-            <svg class="shot__mark" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 36 C120 6 238 10 276 52 C306 92 280 168 196 186 C112 202 22 176 14 116 C8 72 52 42 118 26 C150 18 190 20 214 30" /></svg>
-          </a>
-        </li>
-        <li class="shot" data-reveal>
-          <a href="https://github.com/Alfr3doK1ng/ToolsGuru_PICA" target="_blank" rel="noopener" data-cursor-text="Open ↗">
-            <div class="shot__thumb th th--tools" aria-hidden="true"><i></i><i></i><i></i></div>
-            <p class="shot__meta mono"><span>15B</span><span>2025</span></p>
-            <h3 class="shot__title">ToolsGuru</h3>
-            <p class="shot__desc">ElevenLabs × a16z hackathon, SF: generates APIs on the fly for your agent, deploys them, then uses them on your next message.</p>
-            <p class="shot__tags mono">TypeScript · Agents</p>
-            <svg class="shot__mark" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 36 C120 6 238 10 276 52 C306 92 280 168 196 186 C112 202 22 176 14 116 C8 72 52 42 118 26 C150 18 190 20 214 30" /></svg>
-          </a>
-          <p class="shot__links mono"><a href="https://devpost.com/software/toolsguru" target="_blank" rel="noopener">Devpost ↗</a> <a href="https://github.com/Alfr3doK1ng/ToolsGuru_PICA" target="_blank" rel="noopener">GitHub ↗</a></p>
-        </li>
-        <li class="shot" data-reveal>
-          <a href="https://github.com/Alfr3doK1ng/congress-tracker" target="_blank" rel="noopener" data-cursor-text="Open ↗">
-            <div class="shot__thumb th th--candles" aria-hidden="true"><i></i></div>
-            <p class="shot__meta mono"><span>16A</span><span>2024</span></p>
-            <h3 class="shot__title">Congress Tracker</h3>
-            <p class="shot__desc">Follow-the-congress trading signals, paper-traded with Cardinal Trading Group.</p>
-            <p class="shot__tags mono">Python · Quant</p>
-            <svg class="shot__mark" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 36 C120 6 238 10 276 52 C306 92 280 168 196 186 C112 202 22 176 14 116 C8 72 52 42 118 26 C150 18 190 20 214 30" /></svg>
-          </a>
-        </li>
-        <li class="shot" data-reveal>
-          <a href="https://github.com/Alfr3doK1ng/Agent-R1" target="_blank" rel="noopener" data-cursor-text="Open ↗">
-            <div class="shot__thumb th th--scatter" aria-hidden="true"><i></i></div>
-            <p class="shot__meta mono"><span>16B</span><span>2025</span></p>
-            <h3 class="shot__title">Agent-R1 RFT</h3>
-            <p class="shot__desc">Reinforcement fine-tuned DeepSeek-R1-Distill-Qwen-1.5B on GSM8K with Python-sandbox and Wolfram Alpha tools: better planning, multi-turn play and tool calls.</p>
-            <p class="shot__tags mono">RL · Tool use</p>
-            <svg class="shot__mark" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 36 C120 6 238 10 276 52 C306 92 280 168 196 186 C112 202 22 176 14 116 C8 72 52 42 118 26 C150 18 190 20 214 30" /></svg>
-          </a>
-        </li>
-        <li class="shot" data-reveal>
-          <a href="https://github.com/Alfr3doK1ng/CS537-Fall-23" target="_blank" rel="noopener" data-cursor-text="Open ↗">
-            <div class="shot__thumb th th--term" aria-hidden="true"><code>$ ./wsh<br>wsh&gt; mlfq --boost<br>wsh&gt; mount -t lfs<span>▋</span></code></div>
-            <p class="shot__meta mono"><span>17A</span><span>2023</span></p>
-            <h3 class="shot__title">xv6 &amp; friends</h3>
-            <p class="shot__desc">CS537: a Unix shell, an MLFQ scheduler, a multithreaded HTTP proxy and a log-structured FUSE file system, all in C.</p>
-            <p class="shot__tags mono">C · Systems</p>
-            <svg class="shot__mark" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 36 C120 6 238 10 276 52 C306 92 280 168 196 186 C112 202 22 176 14 116 C8 72 52 42 118 26 C150 18 190 20 214 30" /></svg>
-          </a>
-        </li>
-        <li class="shot" data-reveal>
-          <a href="https://github.com/Alfr3doK1ng/Alfr3doK1ng.github.io" target="_blank" rel="noopener" data-cursor-text="Source ↗">
-            <div class="shot__thumb th th--self" aria-hidden="true"><i></i><i></i><i></i><i></i><b>● REC</b></div>
-            <p class="shot__meta mono"><span>17B</span><span>2026</span></p>
-            <h3 class="shot__title">This site</h3>
-            <p class="shot__desc">The director’s cut of alfredcodes.icu: raw WebGL, GSAP and Lenis, no framework, no build step.</p>
-            <p class="shot__tags mono">WebGL · Motion</p>
-            <svg class="shot__mark" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 36 C120 6 238 10 276 52 C306 92 280 168 196 186 C112 202 22 176 14 116 C8 72 52 42 118 26 C150 18 190 20 214 30" /></svg>
-          </a>
-        </li>
-      </ul>
-
-      <div class="print">
-        <p class="print__label mono" data-reveal>In print — co-authored papers</p>
-        <ol class="print__list">
-          <li class="paper" data-reveal>
-            <a href="https://arxiv.org/abs/2603.03378" target="_blank" rel="noopener" data-cursor-text="Read ↗">
-              <span class="paper__year mono">2026</span>
-              <span class="paper__title"><b>AOI</b>: Turning Failed Trajectories into Training Signals for Autonomous Cloud Diagnosis</span>
-              <span class="paper__note">A trainable multi-agent SRE framework with GRPO and a failure-trajectory evolver: 66.3% best@5 on AIOpsLab, vs. 41.9% for the prior state of the art.</span>
-              <span class="paper__venue mono">arXiv 2603.03378 ↗</span>
-            </a>
-          </li>
-          <li class="paper" data-reveal>
-            <a href="https://arxiv.org/abs/2508.05387" target="_blank" rel="noopener" data-cursor-text="Read ↗">
-              <span class="paper__year mono">2025</span>
-              <span class="paper__title"><b>Echo</b>: Decoupling Inference and Training for Large-Scale RL Alignment on Heterogeneous Swarms</span>
-              <span class="paper__note">Decentralized async RL: rollouts on commodity edge “inference swarms”, training elsewhere, matching a co-located Verl baseline.</span>
-              <span class="paper__venue mono">arXiv 2508.05387 ↗</span>
-            </a>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Off camera marquee -->
-    <div class="marquee" aria-label="Off camera interests" data-marquee>
-      <div class="marquee__row" data-marquee-row>
-        <span class="marquee__item">Off camera</span><span class="marquee__star" aria-hidden="true">✳</span>
-        <span class="marquee__item serif">self-improving agents</span><span class="marquee__star" aria-hidden="true">✳</span>
-        <span class="marquee__item">backtesting &amp; paper trading</span><span class="marquee__star" aria-hidden="true">✳</span>
-        <span class="marquee__item serif">reading papers</span><span class="marquee__star" aria-hidden="true">✳</span>
-        <span class="marquee__item">hackathons</span><span class="marquee__star" aria-hidden="true">✳</span>
-        <span class="marquee__item serif">competitive programming</span><span class="marquee__star" aria-hidden="true">✳</span>
-        <span class="marquee__item">Counter-Strike, FACEIT lvl 8</span><span class="marquee__star" aria-hidden="true">✳</span>
-      </div>
-    </div>
-
-    <!-- SC.08 — OFF CAMERA -->
-    <section class="offcam" id="offcamera" data-scene="SC.08 · OFF CAMERA">
-      <header class="slug" data-slug>
-        <span class="slug__sc mono">SC.08</span>
-        <h2 class="slug__title">Off camera</h2>
-        <p class="slug__line mono" data-type>Ext. real life — various locations</p>
-      </header>
-      <div class="offcam__intro">
-        <p class="offcam__lead" data-reveal>Behind the scenes: office skits, late nights in the city, and the occasional Waldo. Toss the prints around — they’re draggable.</p>
-        <a class="btn" href="https://www.instagram.com/_alfredoking/" target="_blank" rel="noopener" data-magnetic data-reveal>More on Instagram ↗</a>
-      </div>
-      <ul class="polaroids" data-polaroids>
-        <li class="polaroid" style="--r:-5deg;--x:2%;--y:6%" data-polaroid>
-          <a href="https://www.instagram.com/p/DXp2EklCs54/" target="_blank" rel="noopener" data-cursor-text="Instagram ↗" draggable="false">
-            <img src="assets/img/life/smart-shot-framing.jpg" alt="Framing the shot for the Smart Shot launch" width="640" height="640" loading="lazy" decoding="async" draggable="false">
-            <span class="polaroid__cap"><b>Framing the shot for the Smart Shot launch</b><span class="mono">Apr 2026</span></span>
-          </a>
-        </li>
-        <li class="polaroid" style="--r:4deg;--x:24%;--y:0%" data-polaroid>
-          <a href="https://www.instagram.com/p/DW-3nFAFR3V/" target="_blank" rel="noopener" data-cursor-text="Instagram ↗" draggable="false">
-            <img src="assets/img/life/sf-night-desk.jpg" alt="Night shift, San Francisco" width="480" height="640" loading="lazy" decoding="async" draggable="false">
-            <span class="polaroid__cap"><b>Night shift, San Francisco</b><span class="mono">Apr 2026</span></span>
-          </a>
-        </li>
-        <li class="polaroid" style="--r:-3deg;--x:46%;--y:8%" data-polaroid>
-          <a href="https://www.instagram.com/p/DXtYjZyCv5l/" target="_blank" rel="noopener" data-cursor-text="Instagram ↗" draggable="false">
-            <img src="assets/img/life/new-hire-skit.jpg" alt="“POV: the new hire is a bad culture fit”" width="361" height="640" loading="lazy" decoding="async" draggable="false">
-            <span class="polaroid__cap"><b>“POV: the new hire is a bad culture fit”</b><span class="mono">Apr 2026</span></span>
-          </a>
-        </li>
-        <li class="polaroid" style="--r:6deg;--x:64%;--y:2%" data-polaroid>
-          <a href="https://www.instagram.com/p/C3d2kSILVke/" target="_blank" rel="noopener" data-cursor-text="Instagram ↗" draggable="false">
-            <img src="assets/img/life/wheres-waldo.jpg" alt="Found him" width="360" height="640" loading="lazy" decoding="async" draggable="false">
-            <span class="polaroid__cap"><b>Found him</b><span class="mono">Feb 2024</span></span>
-          </a>
-        </li>
-        <li class="polaroid" style="--r:-6deg;--x:80%;--y:10%" data-polaroid>
-          <a href="https://www.instagram.com/p/CvSfkdiLgkS/" target="_blank" rel="noopener" data-cursor-text="Instagram ↗" draggable="false">
-            <img src="assets/img/life/observation-deck.jpg" alt="Up high, summer ’23" width="512" height="640" loading="lazy" decoding="async" draggable="false">
-            <span class="polaroid__cap"><b>Up high, summer ’23</b><span class="mono">Jul 2023</span></span>
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <!-- SC.09 — FINAL CUT -->
-    <section class="wrap" id="wrap" data-scene="SC.09 · FINAL CUT">
-      <p class="wrap__slug mono" data-type>SC.09 — Ext. wherever you are — Now</p>
-      <h2 class="wrap__title" data-wrap-title>
-        <span class="wrap__w">Cut.</span>
-        <span class="wrap__w serif">Print.</span>
-        <span class="wrap__w wrap__w--last">Let’s talk.</span>
-      </h2>
-      <p class="wrap__copy" data-reveal>Building something in AI video, agents, or markets? I’m always up for a good story.</p>
-      <div class="wrap__actions" data-reveal>
-        <a class="btn btn--rec" href="https://www.linkedin.com/in/alfred-long/" target="_blank" rel="noopener" data-magnetic data-cursor-text="Action!">
-          <span class="btn__dot" aria-hidden="true"></span><span>Say hi on LinkedIn</span>
-        </a>
-        <a class="btn" href="https://github.com/Alfr3doK1ng" target="_blank" rel="noopener" data-magnetic>GitHub</a>
-        <a class="btn" href="https://www.instagram.com/_alfredoking/" target="_blank" rel="noopener" data-magnetic>Instagram</a>
-      </div>
-    </section>
+    <aside class="cite-card" data-cite-card aria-hidden="true"></aside>
   </main>
+</div>
 
-  <!-- SC.10 — END CREDITS -->
-  <footer class="credits" id="credits" data-scene="SC.10 · END CREDITS">
-    <div class="credits__viewport" data-credits-viewport>
-      <div class="credits__roll" data-credits-roll>
-        <p class="credits__logo">alfred<em>codes</em></p>
-        <dl class="credits__list">
-          <div><dt>Directed by</dt><dd>Hanzhe “Alfred” Long</dd></div>
-          <div><dt>Written by</dt><dd>Hanzhe Long</dd></div>
-          <div><dt>Engineering</dt><dd>Also Hanzhe Long</dd></div>
-          <div><dt>Motion</dt><dd>GSAP · Lenis · raw WebGL</dd></div>
-          <div><dt>Typography</dt><dd>Archivo · Instrument Serif · JetBrains Mono</dd></div>
-          <div><dt>Filmed on location</dt><dd>Shenzhen · Berkeley · Madison · Seattle<br>Mountain View · San Francisco · Redwood City</dd></div>
-          <div><dt>With thanks to</dt><dd>OpenArt · Moveworks · Vizzy Labs<br>Traders at Wisconsin · UW–Madison · UC Berkeley</dd></div>
-          <div><dt>Catering</dt><dd>441 LeetCode problems</dd></div>
-          <div><dt>Stunt coordination</dt><dd>Counter-Strike, FACEIT level 8</dd></div>
-        </dl>
-        <p class="credits__note mono">No frames were dropped in the making of this website.</p>
-      </div>
-      <div class="credits__end" data-credits-end>
-        <p class="credits__the-end serif">The End</p>
-        <button class="rewind mono" type="button" data-rewind data-magnetic data-cursor-text="Rewind">◀◀ Rewind</button>
-        <p class="credits__legal mono">© 2026 Hanzhe Long · alfredcodes.icu</p>
-      </div>
+<!-- ============ PLAYER ============ -->
+<dialog class="player" data-player aria-labelledby="player-title">
+  <div class="player-in">
+    <header class="player-head">
+      <p class="player-fig" data-player-fig>Fig. 4a</p>
+      <h2 class="player-title" id="player-title" data-player-title>Film</h2>
+      <p class="player-meta" data-player-meta></p>
+      <button type="button" class="player-close" data-player-close aria-label="Close player">Close <kbd>Esc</kbd></button>
+    </header>
+    <div class="player-stage">
+      <video data-player-video controls playsinline preload="none"></video>
     </div>
-  </footer>
-
-  <!-- Theater: full-screen playback with sound -->
-  <div class="theater" data-theater role="dialog" aria-modal="true" aria-labelledby="theater-title" hidden>
-    <div class="theater__house" data-theater-house></div>
-    <div class="theater__stage" data-theater-stage>
-      <video class="theater__video" data-theater-video controls playsinline preload="auto"></video>
-    </div>
-    <div class="theater__meta">
-      <p class="mono" data-theater-kicker></p>
-      <h2 class="theater__title" id="theater-title" data-theater-title></h2>
-    </div>
-    <div class="theater__nav mono">
-      <button type="button" data-theater-prev aria-label="Previous reel">◀◀ Prev</button>
-      <button type="button" data-theater-next aria-label="Next reel">Next ▶▶</button>
-      <button type="button" class="theater__close" data-theater-close aria-label="Close player">✕ Close</button>
-    </div>
+    <p class="player-cap" data-player-cap></p>
+    <nav class="player-nav" aria-label="Other films">
+      <button type="button" data-player-prev><span aria-hidden="true">←</span> <span data-prev-label>Previous</span></button>
+      <span class="player-count" data-player-count>1 / 6</span>
+      <button type="button" data-player-next><span data-next-label>Next</span> <span aria-hidden="true">→</span></button>
+    </nav>
   </div>
-
-  <script src="assets/vendor/gsap.min.js" defer></script>
-  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-  <script src="assets/vendor/SplitText.min.js" defer></script>
-  <script src="assets/vendor/lenis.min.js" defer></script>
-  <script type="module" src="assets/js/main.js"></script>
+</dialog>
 </body>
 </html>
