@@ -1,6 +1,11 @@
 /* Poster — Swiss exhibition-poster series. Paper, ink, one signal red. */
 @property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
 
+/* fonts: self-hosted variable files (OFL, latin subset from Fontsource), so nothing waits on Google's font CDN */
+@font-face { font-family: 'Archivo'; src: url(../fonts/archivo-wdth.woff2) format('woff2-variations'), url(../fonts/archivo-wdth.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url(../fonts/inter-var.woff2) format('woff2-variations'), url(../fonts/inter-var.woff2) format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url(../fonts/jetbrains-mono-var.woff2) format('woff2-variations'), url(../fonts/jetbrains-mono-var.woff2) format('woff2'); font-weight: 100 800; font-style: normal; font-display: swap; }
+
 :root {
   --paper: #F2F0EA;
   --ink: #0B0B0B;
