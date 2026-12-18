@@ -410,20 +410,6 @@ if (!reduced.matches) {
   const steps = document.querySelector('.steps');
   const stepItems = [...steps.querySelectorAll('li')];
 
-  // 10d. zoom: the word FILMS has the reel inside its letters; scrolling flies you through the I
-  const zoom = document.querySelector('[data-zoom]');
-  const zsvg = zoom.querySelector('.zoom-word'), zvid = zoom.querySelector('video'), zcap = zoom.querySelector('.zoom-cap');
-  const zstroke = zoom.querySelector('.zoom-stroke');
-  function zoomOrigin() {
-    let cx = 500, cy = 200;
-    try { const e = zstroke.getExtentOfChar(1); cx = e.x + e.width / 2; cy = e.y + e.height / 2; } catch (_) {}
-    const w = zsvg.clientWidth, h = zsvg.clientHeight, k = Math.min(w / 1000, h / 400);
-    zsvg.style.transformOrigin = `${((w - 1000 * k) / 2 + cx * k).toFixed(1)}px ${((h - 400 * k) / 2 + cy * k).toFixed(1)}px`;
-  }
-  zoomOrigin();
-  document.fonts?.ready.then(zoomOrigin);
-  addEventListener('resize', zoomOrigin);
-
   // 10e. a timecode in the bar: how far into the reel you have scrolled, with a recording light
   const tcEl = document.createElement('span');
   tcEl.className = 'bar-tc';
@@ -441,27 +427,18 @@ if (!reduced.matches) {
     const pa = prog(intro, 0.85, 0.5), lit = Math.round(pa * words.length);
     words.forEach((w, i) => w.classList.toggle('lit', i < lit));
     // b
-    if (y < vh * 1.2) {
-      const dx = Math.min(y, vh) * 0.28;
+    const yh = -hero.getBoundingClientRect().top; // how far the hero has scrolled up past the top
+    if (yh > -vh && yh < vh * 1.2) {
+      const dx = Math.min(Math.max(0, yh), vh) * 0.28;
       n1.style.translate = `${dx.toFixed(1)}px 0`;
       n2.style.translate = `${(-dx).toFixed(1)}px 0`;
-      heroStatement.style.opacity = Math.max(0, 1 - y / (vh * 0.45)).toFixed(3);
+      heroStatement.style.opacity = Math.min(1, Math.max(0, 1 - yh / (vh * 0.45))).toFixed(3);
     }
     // c
     const pc = prog(steps, 0.8, 0.42);
     steps.style.setProperty('--sp', pc.toFixed(3));
     const on = Math.min(6, Math.floor(pc * 6.001));
     stepItems.forEach((li, i) => { li.classList.toggle('lit', i < on); li.classList.toggle('now', i === on - 1 && pc < 1); });
-    // d
-    const zr = zoom.getBoundingClientRect();
-    const pz = Math.min(1, Math.max(0, -zr.top / Math.max(1, zr.height - vh)));
-    if (zr.bottom > 0 && zr.top < vh) {
-      const t = Math.min(1, Math.max(0, (pz - 0.12) / 0.74));
-      zsvg.style.transform = `scale(${Math.pow(90, t * t).toFixed(3)})`;
-      zstroke.style.opacity = (1 - t * 2.2).toFixed(3);
-      zcap.style.opacity = (1 - pz * 7).toFixed(3);
-      zvid.style.opacity = (1 - Math.max(0, (pz - 0.86) / 0.12)).toFixed(3);
-    }
     // e
     const frac = y / Math.max(1, document.documentElement.scrollHeight - vh);
     tcText.textContent = tc4(frac * totalSec);
@@ -542,4 +519,138 @@ if (fine && !reduced.matches) {
     tidy.hidden = true;
     setTimeout(() => root.classList.remove('tidying'), 800);
   });
+}
+
+// 12. opening: a dark corridor lined with the work. On load the camera dollies in and the panels settle on the walls;
+// scrolling flies down the corridor, the headline blurs away and the reel grows from a card to the full screen.
+{
+  const open = document.querySelector('[data-open]');
+  const stageO = open.querySelector('.open-stage');
+  const room = open.querySelector('[data-room]');
+  const tilt = open.querySelector('.open-tilt');
+  const copy = open.querySelector('.open-copy');
+  const scrollHint = open.querySelector('.open-scroll');
+  const card = open.querySelector('.open-card');
+  const cap = open.querySelector('.open-cap');
+  const ov = open.querySelector('[data-open-video]');
+  const bar = document.querySelector('.bar');
+  const M = 'assets/media/';
+
+  const still = (id, name, len) => `<img src="${M}${id}.jpg" alt="" decoding="async"><span class="lab"><span>${name}</span><span>${len}</span></span>`;
+  const ui = (hd, body) => `<p class="hd"><span>${hd[0]}</span><span>${hd[1]}</span></p>${body}`;
+  const row = (k, w, v, red) => `<p class="row"><span>${k}</span><span class="bar-i"><i class="${red ? 'red' : ''}" style="--w:${w}%"></i></span><span>${v}</span></p>`;
+  const T = {
+    eval: ui(['Eval · ad draft', 'rubric'], row('Hook', 86, '✓') + row('Pacing', 72, '✓') + row('Brand', 91, '✓') + row('Sound', 64, '·', 1) + '<p class="ok">Ships ✓</p>'),
+    log: ui(['director', 'run'], '<p class="log"><b>› brief</b> 30 s film, one take a scene\n  research  ✓ 8 refs\n  previs    ✓ 12 shots\n  takes     ✓ 36 / 36\n  cut       ✓ 0:30\n<b>› grade</b>  ships</p>'),
+    curve: ui(['Agent-R1', 'reward'], '<svg viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M0 74 C30 72 40 60 60 52 S100 30 120 26 S170 12 200 10" fill="none" stroke="#FF2D10" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 76 C40 74 70 66 100 58 S160 46 200 42" fill="none" stroke="rgba(242,240,234,.35)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>'),
+    steps: ui(['Ads Director', 'agent'], '<p class="chips"><span>Brief</span><span>Research</span><span class="on">Previs</span><span>Shoot</span><span>Cut</span><span>Grade</span></p>'),
+    tl: ui(['Timeline', '00:00:30:00'], '<div class="tl">' + [[18, 30, 12, 26, 14], [40, 22, 38], [70, 30]].map((r, k) => '<div>' + r.map((w, i) => `<i style="flex:${w};background:${k === 0 && i === 1 ? '#FF2D10' : k === 2 ? '#3a3a3a' : '#2c2c2c'}"></i>`).join('') + '</div>').join('') + '</div>'),
+    aoi: ui(['Research · AOI', 'arXiv 2603.03378'], row('AOI', 66.3, '66.3%', 1) + row('Baseline', 41.9, '41.9%')),
+    quant: ui(['Quant', 'backtest'], '<p class="big">2.0</p><p>Sharpe · market-neutral</p>'),
+    brief: ui(['Brief', 'chat'], '<p>“A 30-second film about a suitcase that refuses to stay home.”</p><p class="ok">→ plan · 6 scenes</p>'),
+    train: ui(['Training', 'GRPO'], '<p class="big">1.5B</p><p>tool-use policy · multi-turn</p>'),
+  };
+  // [wall, depth from the near edge, length along the depth, across position, across size, html]
+  const spec = [
+    ['l', .07, .26, .12, .36, still('drivers-license', 'drivers license', '4:07')],
+    ['l', .40, .22, .56, .30, T.eval],
+    ['l', .11, .24, .58, .32, still('duimian', 'Across 对面', '1:02')],
+    ['l', .38, .21, .12, .34, T.log],
+    ['l', .68, .22, .32, .32, still('wrapper', 'Started From the Wrapper', '1:49')],
+    ['r', .08, .27, .10, .36, still('dazhan-hongtu', '大展鴻圖', '3:29')],
+    ['r', .41, .22, .52, .30, T.curve],
+    ['r', .12, .24, .58, .32, still('from-the-start', 'From the Start', '2:50')],
+    ['r', .38, .22, .14, .30, T.steps],
+    ['r', .68, .22, .38, .28, T.tl],
+    ['f', .10, .18, .06, .26, T.aoi],
+    ['f', .30, .24, .40, .15, still('cant-wait-2028', 'Can’t Wait Till 2028', '0:32')],
+    ['f', .11, .17, .68, .25, T.quant],
+    ['f', .55, .20, .64, .14, still('same-song', 'Same Song', '0:52')],
+    ['c', .10, .19, .08, .28, T.brief],
+    ['c', .12, .16, .66, .22, T.train],
+    ['c', .46, .19, .36, .26, T.tl],
+  ];
+  const walls = {};
+  for (const w of ['l', 'r', 'f', 'c']) { walls[w] = document.createElement('div'); walls[w].className = 'open-wall ' + w; room.append(walls[w]); }
+  const tiles = spec.map(([w, d, len, a, s, html], i) => {
+    const t = document.createElement('div');
+    t.className = 'tile' + (html.startsWith('<img') ? '' : ' ui');
+    t.style.setProperty('--i', i);
+    t.innerHTML = html;
+    walls[w].append(t);
+    return { t, w, d, len, a, s };
+  });
+  function layoutRoom() {
+    const W = stageO.clientWidth, H = stageO.clientHeight;
+    const D = parseFloat(getComputedStyle(open).getPropertyValue('--D')) || 2400;
+    for (const { t, w, d, len, a, s } of tiles) {
+      const L = len * D, A = s * (w === 'l' || w === 'r' ? H : W), across = a * (w === 'l' || w === 'r' ? H : W), near = d * D;
+      if (w === 'l') Object.assign(t.style, { left: near + 'px', top: across + 'px', width: L + 'px', height: A + 'px' });
+      if (w === 'r') Object.assign(t.style, { left: (D - near - L) + 'px', top: across + 'px', width: L + 'px', height: A + 'px' });
+      if (w === 'f') Object.assign(t.style, { left: across + 'px', top: (D - near - L) + 'px', width: A + 'px', height: L + 'px' });
+      if (w === 'c') Object.assign(t.style, { left: across + 'px', top: near + 'px', width: A + 'px', height: L + 'px' });
+    }
+  }
+  layoutRoom();
+  addEventListener('resize', layoutRoom);
+
+  // the bar goes dark while the opening fills the screen
+  const barDark = () => bar.classList.toggle('dark', open.getBoundingClientRect().bottom > bar.offsetHeight);
+  addEventListener('scroll', barDark, { passive: true });
+  barDark();
+
+  // the Poster's own entrance starts when its name sheet comes into view
+  new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { hero.classList.add('go'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' }).observe(hero);
+
+  if (!reduced.matches) {
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const ease = t => t * t * (3 - 2 * t);
+    let pending = false;
+    function openScene() {
+      pending = false;
+      const r = open.getBoundingClientRect(), vh = innerHeight, W = stageO.clientWidth, H = stageO.clientHeight;
+      if (r.bottom < 0 || r.top > vh) { if (!ov.paused) ov.pause(); return; }
+      const p = clamp(-r.top / Math.max(1, r.height - vh));
+      room.style.transform = `translateZ(${(ease(clamp(p / 0.78)) * (W < 760 ? 1100 : 1500)).toFixed(1)}px)`;
+      const t1 = clamp(p / 0.26);
+      copy.style.opacity = (1 - t1).toFixed(3);
+      copy.style.filter = t1 > 0 ? `blur(${(t1 * 14).toFixed(1)}px)` : '';
+      copy.style.scale = (1 + t1 * 0.22).toFixed(3);
+      copy.querySelector('.open-cta').style.pointerEvents = t1 > 0.4 ? 'none' : '';
+      scrollHint.style.opacity = clamp(1 - p * 10).toFixed(3);
+      const w0 = Math.min(520, W * 0.66), h0 = w0 * 9 / 16;
+      const e = ease(clamp((p - 0.2) / 0.5));
+      const cw = w0 + (W - w0) * e, ch = h0 + (H - h0) * e;
+      const seen = clamp((p - 0.12) / 0.1);
+      card.style.clipPath = seen <= 0 ? 'inset(50% 50% round 18px)'
+        : `inset(${((H - ch * (0.6 + 0.4 * seen)) / 2).toFixed(1)}px ${((W - cw * (0.6 + 0.4 * seen)) / 2).toFixed(1)}px round ${(18 * (1 - e)).toFixed(1)}px)`;
+      card.style.opacity = seen.toFixed(3);
+      cap.style.opacity = clamp((p - 0.72) / 0.1).toFixed(3);
+      if (p > 0.08) { if (ov.paused) ov.play().catch(() => {}); } else if (!ov.paused) ov.pause();
+    }
+    addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(openScene); } }, { passive: true });
+    addEventListener('resize', openScene);
+    openScene();
+
+    // Watch the reel: glide down to where the reel fills the screen
+    open.querySelector('[data-open-go]').addEventListener('click', ev => {
+      ev.preventDefault();
+      const top = open.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + (open.offsetHeight - innerHeight) * 0.8, behavior: 'smooth' });
+    });
+
+    // the corridor turns a little toward the cursor
+    if (fine) {
+      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+      const step = () => {
+        cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+        tilt.style.transform = `rotateX(${(-cy * 3).toFixed(3)}deg) rotateY(${(cx * 5).toFixed(3)}deg)`;
+        raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(step) : 0;
+      };
+      open.addEventListener('pointermove', ev => {
+        tx = ev.clientX / innerWidth - 0.5; ty = ev.clientY / innerHeight - 0.5;
+        if (!raf) raf = requestAnimationFrame(step);
+      });
+    }
+  }
 }

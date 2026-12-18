@@ -530,13 +530,13 @@ figcaption span { color: var(--red); margin-right: 8px; }
 .motion .steps li:not(.lit) { color: rgba(242, 240, 234, .45); }
 
 /* hero: the name rises out of its slot, the ruler ticks in, the reel unspools */
-.motion .hero .ruler span { animation: rv-fade .5s calc(var(--i) * 45ms) backwards; }
-.motion .hero .n1 .word { animation: rv-slot 1.1s .1s cubic-bezier(.2, .8, .2, 1) backwards; }
-.motion .hero .n2 .word { animation: rv-slot 1.1s .25s cubic-bezier(.2, .8, .2, 1) backwards; }
-.motion .hero-v .word { animation: rv-slot-v 1.2s .4s cubic-bezier(.2, .8, .2, 1) backwards; }
-.motion .hero-statement { animation: rv-rise .9s .7s cubic-bezier(.2, .8, .2, 1) backwards; }
-.motion .reel { animation: rv-wipe 1.1s .8s cubic-bezier(.6, 0, .2, 1) backwards; }
-.motion .clip { animation: rv-rise .7s calc(1.1s + var(--i) * 70ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+.motion .hero.go .ruler span { animation: rv-fade .5s calc(var(--i) * 45ms) backwards; }
+.motion .hero.go .n1 .word { animation: rv-slot 1.1s .1s cubic-bezier(.2, .8, .2, 1) backwards; }
+.motion .hero.go .n2 .word { animation: rv-slot 1.1s .25s cubic-bezier(.2, .8, .2, 1) backwards; }
+.motion .hero.go .hero-v .word { animation: rv-slot-v 1.2s .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+.motion .hero.go .hero-statement { animation: rv-rise .9s .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+.motion .hero.go .reel { animation: rv-wipe 1.1s .8s cubic-bezier(.6, 0, .2, 1) backwards; }
+.motion .hero.go .clip { animation: rv-rise .7s calc(1.1s + var(--i) * 70ms) cubic-bezier(.2, .8, .2, 1) backwards; }
 
 /* scroll speed leans the display words (JS sets --lean) */
 .motion .pw > .fitbox, .motion .films-title .fitbox, .motion .contact-word .fitbox { transform: skewX(var(--lean, 0deg)); transform-origin: 0 100%; }
@@ -601,18 +601,6 @@ figcaption span { color: var(--red); margin-right: 8px; }
 .ticker-track span { flex: none; white-space: nowrap; padding-right: .3em; font: 900 clamp(52px, 8vw, 132px)/.8 var(--disp); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.01em; }
 .ticker-track i { font-style: normal; color: var(--paper); padding: 0 .12em; }
 
-/* zoom: through the I of FILMS */
-.zoom { display: none; }
-.motion .zoom { display: block; position: relative; height: 260vh; background: var(--paper); border-bottom: 1px solid var(--ink); }
-.zoom-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--paper); }
-.zoom-pin video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.zoom-word { position: absolute; inset: var(--bar) 0 0; width: 100%; height: calc(100% - var(--bar)); overflow: visible; will-change: transform; }
-.zoom-word text { font-family: var(--disp); font-weight: 900; font-stretch: 62%; font-size: 330px; letter-spacing: -.01em; }
-.zoom-paper { fill: var(--paper); }
-.zoom-stroke { fill: none; stroke: var(--red); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.zoom-cap { position: absolute; left: var(--m); right: var(--m); bottom: clamp(18px, 3vw, 40px); display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
-.zoom-cap span:last-child::after { content: " ↓"; color: var(--red); }
-
 /* bar timecode with a recording light */
 .bar-tc { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; margin-left: clamp(12px, 2vw, 28px); font-variant-numeric: tabular-nums; color: var(--grey); }
 .bar-tc b { font-weight: 500; }
@@ -644,4 +632,104 @@ figcaption span { color: var(--red); margin-right: 8px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
   .film:hover video { transform: none; }
+}
+
+/* ---------- opening: a dark corridor lined with the work; scrolling dollies in and the reel grows to fill the screen ---------- */
+.open { --dk: #0A0A0A; --D: 2400px; position: relative; height: 100vh; height: 100svh; background: var(--dk); color: var(--paper); }
+.motion .open { height: 330vh; }
+.open-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 800px; perspective-origin: 50% 50%; }
+.open-cam, .open-tilt, .open-room { position: absolute; inset: 0; transform-style: preserve-3d; }
+.open-wall {
+  position: absolute; transform-style: preserve-3d; backface-visibility: hidden;
+  background:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px) 0 0 / 160px 160px,
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px) 0 0 / 160px 160px;
+}
+.open-wall.l { left: 0; top: 0; width: var(--D); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); }
+.open-wall.r { right: 0; top: 0; width: var(--D); height: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.open-wall.f { left: 0; bottom: 0; width: 100%; height: var(--D); transform-origin: 50% 100%; transform: rotateX(90deg); }
+.open-wall.c { left: 0; top: 0; width: 100%; height: var(--D); transform-origin: 50% 0; transform: rotateX(-90deg); }
+/* the far end fades into the dark */
+.open-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 34% 30% at 50% 50%, var(--dk) 20%, transparent 100%); }
+
+.tile {
+  position: absolute; border-radius: 10px; overflow: hidden;
+  background: #151515; border: 1px solid rgba(255,255,255,.09);
+  box-shadow: 0 30px 60px rgba(0,0,0,.5);
+  font: 500 12px/1.35 var(--mono); color: rgba(242,240,234,.82); letter-spacing: .02em;
+}
+.tile img { width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.tile .lab { position: absolute; left: 10px; bottom: 8px; right: 10px; display: flex; justify-content: space-between; font-size: 11px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+.tile.ui { padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+.tile .hd { display: flex; justify-content: space-between; color: rgba(242,240,234,.5); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; }
+.tile .row { display: grid; grid-template-columns: 7.5em 1fr auto; gap: 10px; align-items: center; }
+.tile .bar-i { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.tile .bar-i i { display: block; height: 100%; width: var(--w); background: var(--paper); }
+.tile .bar-i i.red { background: var(--red); }
+.tile .ok { color: #7BE08A; }
+.tile .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile .chips span { padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(255,255,255,.14); }
+.tile .chips span.on { background: var(--red); border-color: var(--red); color: #fff; }
+.tile svg { width: 100%; flex: 1; }
+.tile .log { white-space: pre; color: rgba(242,240,234,.7); }
+.tile .log b { color: var(--paper); font-weight: 500; }
+.tile .tl { display: grid; gap: 5px; flex: 1; align-content: center; }
+.tile .tl div { height: 14px; border-radius: 3px; display: flex; gap: 3px; }
+.tile .tl i { display: block; border-radius: 3px; background: #2a2a2a; }
+.tile .big { font: 600 44px/1 var(--disp); letter-spacing: -.02em; color: var(--paper); }
+
+.open-copy {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; text-align: center;
+  padding: 0 var(--m); pointer-events: none;
+}
+.open-h { font: 600 clamp(40px, 7.4vw, 112px)/.96 var(--disp); font-stretch: 88%; letter-spacing: -.035em; max-width: 11em; }
+.open-h .dim { color: rgba(242,240,234,.55); }
+.open-h em { font-style: normal; background: linear-gradient(100deg, var(--paper) 10%, #FF8A70 45%, var(--red) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .04em; }
+.open-sub { margin-top: 22px; max-width: 30em; font-size: clamp(14px, 1.2vw, 17px); color: rgba(242,240,234,.6); }
+.open-cta { margin-top: 28px; pointer-events: auto; }
+.open-btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 99px;
+  background: var(--red); color: #fff; text-decoration: none; font: 500 14px/1 var(--text);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.15) inset, 0 10px 40px rgba(255,45,16,.35);
+  transition: transform .2s, box-shadow .2s;
+}
+.open-btn:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 14px 50px rgba(255,45,16,.55); }
+.open-btn span { font-size: 10px; }
+.open-scroll { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; z-index: 2; font: 500 10px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: rgba(242,240,234,.45); }
+.open-scroll::after { content: ''; display: block; width: 1px; height: 26px; margin: 10px auto 0; background: linear-gradient(rgba(242,240,234,.5), transparent); animation: open-drip 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes open-drip { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
+
+.open-card { position: absolute; inset: 0; z-index: 3; display: none; background: #000; }
+.motion .open-card { display: block; clip-path: inset(50% 50% round 18px); }
+.open-card video { width: 100%; height: 100%; object-fit: cover; }
+.open-cap {
+  position: absolute; left: var(--m); right: var(--m); bottom: 22px; display: flex; justify-content: space-between;
+  font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,240,234,.85); opacity: 0;
+}
+
+/* the bar goes dark while the opening is on screen */
+.bar { transition: background-color .35s, color .35s, border-color .35s; }
+.bar.dark { background: #0A0A0A; color: var(--paper); border-bottom-color: rgba(255,255,255,.12); }
+.bar.dark .bar-id span { color: rgba(242,240,234,.5); }
+
+/* entrance: the camera dollies in from deeper in the corridor; panels settle onto the walls; the headline sharpens */
+.motion .open-cam { animation: open-dolly 2.6s cubic-bezier(.16, .8, .2, 1) backwards; }
+@keyframes open-dolly { from { translate: 0 0 -1400px; opacity: 0; } 30% { opacity: 1; } }
+.motion .tile { animation: open-tile 1.5s calc(.35s + var(--i) * 55ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes open-tile { from { opacity: 0; translate: 0 0 140px; } }
+.motion .open-h, .motion .open-sub, .motion .open-cta { animation: open-in 1.3s cubic-bezier(.2, .8, .2, 1) backwards; }
+.motion .open-h { animation-delay: .7s; }
+.motion .open-sub { animation-delay: 1s; }
+.motion .open-cta { animation-delay: 1.2s; }
+.motion .open-scroll { animation: rv-fade 1s 1.8s backwards; }
+@keyframes open-in { from { opacity: 0; filter: blur(14px); translate: 0 24px; } }
+
+/* the Poster's own entrance waits until the name sheet comes into view */
+.motion .hero:not(.go) :is(.ruler span, .n1 .word, .n2 .word, .hero-v .word, .hero-statement, .reel) { opacity: 0; }
+
+@media (max-width: 760px) {
+  .open { --D: 1800px; }
+  .open-wall { background-size: 110px 110px; }
+  .tile { font-size: 10px; border-radius: 8px; }
+  .tile .big { font-size: 30px; }
 }

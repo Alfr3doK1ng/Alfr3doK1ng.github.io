@@ -44,10 +44,15 @@ Only finished, released work goes on the site: nothing still in research or test
 
 ## Motion
 
-All of it lives in `assets/js/site.js` (sections 6–11) and turns on only when the root has `.motion`, which JS adds
-unless `prefers-reduced-motion` is set.
+All of it lives in `assets/js/site.js` (sections 6–12) and turns on only when the root has `.motion`, which a one-line
+script in `<head>` adds (before first paint) unless `prefers-reduced-motion` is set.
 
-- **On load:** the name rises out of its slot, the ruler ticks in and the reel unspools.
+- **Opening** (section 12): a dark corridor whose walls carry stills of the seven films and small panels of the work
+  (an eval rubric, the agent's run log, a reward curve, the AOI result, a timeline). On load the camera dollies in and
+  the panels settle onto the walls. Scrolling through the 330vh block flies down the corridor, blurs the headline away
+  and grows `assets/media/reel-intro.mp4` (14 s, silent, two seconds of each loop) from a card to the full screen.
+  The bar goes dark while it is on screen, and the corridor turns a little toward the cursor.
+- **Name sheet:** once it comes into view, the name rises out of its slot, the ruler ticks in and the reel unspools.
 - **Reveals:** text rises, titles come out of a slot, rows slide in, prints paste on, bars fill and numbers count up.
   A sweep when scrolling settles catches anything a fast fling skipped.
 - **Parallax** (section 9): each layer has a depth `k`. Negative values drift behind the page, positive values float
@@ -57,7 +62,6 @@ unless `prefers-reduced-motion` is set.
   - the statement darkens word by word;
   - the agent's six steps light up under a playhead;
   - a ticker band follows the scroll;
-  - the zoom block flies through the I of FILMS, which has the drivers license loop inside its letters;
   - a timecode in the bar maps scroll position onto the reel's total runtime.
 - **Mouse only:**
   - prints tilt with a sheen and can be dragged, and "Put them back" resets them;
