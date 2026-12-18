@@ -193,3 +193,155 @@ clipBtns.forEach(btn => {
 });
 reel.querySelector('.clips').addEventListener('mouseleave', unpreview);
 dlg.addEventListener('close', () => { if (hero.classList.contains('is-preview') && !reduced.matches) heroVideo.play().catch(() => {}); });
+
+/* ---------- 7. motion: the poster assembles itself as you scroll ---------- */
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+if (!reduced.matches) {
+  root.classList.add('motion');
+
+  // 7a. hero intro: stagger the ruler letters and the reel's cuts
+  hero.querySelectorAll('.ruler span').forEach((s, i) => s.style.setProperty('--i', i));
+  clipBtns.forEach((b, i) => b.parentElement.style.setProperty('--i', i));
+
+  // 7b. reveals: each kind has its own entrance; things that arrive together are staggered
+  const kinds = [
+    ['.sheet-head, .p-lede, .intro-text, .p-foot, .shipped-ctx, .films-note, .films-legend, .contact-line, .agent-notes p, .tt-years, .train-body .entry, .quant-entries .entry, .stats > div, .paper-id, .paper > p:not(.paper-id), .paper .arrow', 'rise'],
+    ['.mid-title, .side-title, .paper h3, .big-entry .fig', 'mask'],
+    ['.method li, .index li, .tt li, .side li, .links a, .steps li', 'item'],
+    ['.print, .film', 'paste'],
+    ['.bars, .echo-diagram, .steps', 'run'],
+  ];
+  const reveal = arriving => arriving.forEach((el, n) => {
+    el.style.setProperty('--d', Math.min(n, 7) * 85 + 'ms');
+    el.classList.add('in');
+    rv.unobserve(el);
+    el.querySelectorAll('[data-count]').forEach(countUp);
+    if (el.matches('.fig')) countUp(el);
+  });
+  const rv = new IntersectionObserver(entries => reveal(entries.filter(e => e.isIntersecting).map(e => e.target)), { rootMargin: '0px 0px -10% 0px' });
+  // safety net once scrolling settles: anything on screen (or already passed) that a fast fling skipped, and the page's last lines
+  const sweep = () => reveal([...document.querySelectorAll('.rv:not(.in)')].filter(el => el.getBoundingClientRect().top < innerHeight));
+  for (const [sel, kind] of kinds) {
+    document.querySelectorAll(sel).forEach(el => {
+      if (el.closest('.hero')) return;
+      el.classList.add('rv', 'rv-' + kind);
+      rv.observe(el);
+    });
+  }
+  document.querySelectorAll('.steps li').forEach((li, i) => li.style.setProperty('--i', i));
+  document.querySelectorAll('.bars b, .stats dd').forEach(b => b.dataset.count = '');
+  addEventListener('beforeprint', () => document.querySelectorAll('.rv').forEach(el => el.classList.add('in')));
+
+  // numbers count up from zero, keeping their decimals and suffix (66.3% · 1.5B)
+  function countUp(el) {
+    const m = el.textContent.match(/^([\d.]+)(.*)$/);
+    if (!m || el._counted) return;
+    el._counted = true;
+    const end = parseFloat(m[1]), dec = (m[1].split('.')[1] || '').length, suffix = m[2], t0 = performance.now(), dur = 1300;
+    const tick = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (end * e).toFixed(dec) + suffix;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // 7c. scroll speed leans the big words; a red hairline in the bar shows how far down you are
+  const bar = document.querySelector('.bar');
+  let lastY = scrollY, vel = 0, spin = 0;
+  function speedTick() {
+    const y = scrollY, v = y - lastY;
+    lastY = y;
+    vel += (v - vel) * 0.18;
+    const lean = Math.max(-9, Math.min(9, -vel * 0.22));
+    root.style.setProperty('--lean', lean.toFixed(2) + 'deg');
+    bar.style.setProperty('--sp', (y / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4));
+    if (Math.abs(vel) > 0.05 || Math.abs(v) > 0) spin = requestAnimationFrame(speedTick);
+    else { root.style.setProperty('--lean', '0deg'); spin = 0; sweep(); }
+  }
+  addEventListener('scroll', () => { if (!spin) spin = requestAnimationFrame(speedTick); }, { passive: true });
+  speedTick();
+}
+
+/* ---------- 8. interactions for a mouse ---------- */
+if (fine && !reduced.matches) {
+  // 8a. prints tilt toward the cursor like paper on a wall, with a sheen where the light hits
+  document.querySelectorAll('.film, .print').forEach(host => {
+    host.addEventListener('pointermove', e => {
+      const r = host.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      host.style.setProperty('--rx', ((x - 0.5) * 12).toFixed(2) + 'deg');
+      host.style.setProperty('--ry', ((0.5 - y) * 10).toFixed(2) + 'deg');
+      host.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+      host.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+    });
+    host.addEventListener('pointerleave', () => { host.style.setProperty('--rx', '0deg'); host.style.setProperty('--ry', '0deg'); });
+  });
+
+  // 8b. a tag follows the cursor and says what a click does
+  const tag = document.createElement('div');
+  tag.className = 'cursor-tag';
+  tag.setAttribute('aria-hidden', 'true');
+  document.body.append(tag);
+  const lenOf = id => films.find(f => f.id === id)?.len || '';
+  let tx = -100, ty = -100, cx = -100, cy = -100, follow = 0;
+  function tagTick() {
+    cx += (tx - cx) * 0.24; cy += (ty - cy) * 0.24;
+    tag.style.translate = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+    follow = Math.hypot(tx - cx, ty - cy) > 0.3 ? requestAnimationFrame(tagTick) : 0;
+  }
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    tx = e.clientX; ty = e.clientY;
+    const t = e.target.closest?.('[data-film], [data-clip], .contact-word a, .side a, .links a');
+    let text = '';
+    if (t?.dataset.film) text = `▶ Play ${t.dataset.len}`;
+    else if (t?.dataset.clip) text = `▶ Play ${lenOf(t.dataset.clip)}`;
+    else if (t) text = t.closest('.contact-word') ? 'Say hello ↗' : 'Open ↗';
+    if (text && tag.textContent !== text) tag.textContent = text;
+    if (text && !tag.classList.contains('on')) { cx = tx; cy = ty; }
+    tag.classList.toggle('on', !!text);
+    if (!follow) follow = requestAnimationFrame(tagTick);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => tag.classList.remove('on'));
+
+  // 8c. the hero's ruler finds the column under the cursor
+  const rulerCols = [...hero.querySelectorAll('.ruler span')];
+  const guide = document.createElement('div');
+  guide.className = 'col-guide';
+  guide.setAttribute('aria-hidden', 'true');
+  stage.after(guide);
+  let colOn = -1;
+  hero.addEventListener('pointermove', e => {
+    const hr = hero.getBoundingClientRect();
+    const i = rulerCols.findIndex(s => { const r = s.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; });
+    if (i === colOn) return;
+    rulerCols[colOn]?.classList.remove('on');
+    colOn = i;
+    if (i < 0) { guide.classList.remove('on'); return; }
+    const r = rulerCols[i].getBoundingClientRect();
+    rulerCols[i].classList.add('on');
+    guide.style.left = (r.left - hr.left) + 'px';
+    guide.style.width = r.width + 'px';
+    guide.classList.add('on');
+  });
+  hero.addEventListener('pointerleave', () => { rulerCols[colOn]?.classList.remove('on'); colOn = -1; guide.classList.remove('on'); });
+
+  // 8d. press G to see the construction grid every sheet is set on
+  const foot = document.querySelector('.foot .mono');
+  if (foot) foot.insertAdjacentHTML('beforeend', ' · Press <kbd>G</kbd> to see the grid');
+  const toast = document.createElement('div');
+  toast.className = 'grid-toast';
+  toast.setAttribute('role', 'status');
+  document.body.append(toast);
+  let toastTimer;
+  addEventListener('keydown', e => {
+    if (e.key.toLowerCase() !== 'g' || e.metaKey || e.ctrlKey || e.altKey || dlg.open) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const on = root.classList.toggle('grid-on');
+    toast.textContent = on ? 'Grid on · 12 columns, one hairline each · G to hide' : 'Grid off';
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('on'), 2200);
+  });
+}
