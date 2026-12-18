@@ -636,7 +636,7 @@ figcaption span { color: var(--red); margin-right: 8px; }
 
 /* ---------- opening: a dark corridor lined with the work; scrolling dollies in and the reel grows to fill the screen ---------- */
 .open { --dk: #0A0A0A; --D: 2400px; position: relative; height: 100vh; height: 100svh; background: var(--dk); color: var(--paper); }
-.motion .open { height: 330vh; }
+.motion .open { height: 520vh; }
 .open-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 800px; perspective-origin: 50% 50%; }
 .open-cam, .open-tilt, .open-room { position: absolute; inset: 0; transform-style: preserve-3d; }
 .open-wall {
@@ -699,12 +699,24 @@ figcaption span { color: var(--red); margin-right: 8px; }
 .open-scroll::after { content: ''; display: block; width: 1px; height: 26px; margin: 10px auto 0; background: linear-gradient(rgba(242,240,234,.5), transparent); animation: open-drip 1.8s ease-in-out infinite; transform-origin: top; }
 @keyframes open-drip { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
 
-.open-card { position: absolute; inset: 0; z-index: 3; display: none; background: #000; }
-.motion .open-card { display: block; clip-path: inset(50% 50% round 18px); }
-.open-card video { width: 100%; height: 100%; object-fit: cover; }
+.open-films { position: absolute; inset: 0; z-index: 3; display: none; transform-style: preserve-3d; pointer-events: none; }
+.motion .open-films { display: block; }
+.ofilm {
+  position: absolute; left: 50%; top: 50%; margin: 0; padding: 0; border: 0; cursor: pointer; overflow: hidden;
+  background: #000; border-radius: 16px; opacity: 0; will-change: transform, opacity;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 40px 90px rgba(0,0,0,.7);
+}
+.ofilm video, .ofilm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ofilm .of-lab {
+  position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; justify-content: space-between; gap: 12px;
+  font: 500 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.8);
+  transition: opacity .3s;
+}
+.ofilm .of-lab b { font-weight: 500; color: var(--red); margin-right: 8px; }
+.ofilm:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 .open-cap {
   position: absolute; left: var(--m); right: var(--m); bottom: 22px; display: flex; justify-content: space-between;
-  font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,240,234,.85); opacity: 0;
+  font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,240,234,.85); opacity: 0; z-index: 4; pointer-events: none;
 }
 
 /* the bar goes dark while the opening is on screen */

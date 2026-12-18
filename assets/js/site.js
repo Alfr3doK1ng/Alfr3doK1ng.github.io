@@ -521,18 +521,18 @@ if (fine && !reduced.matches) {
   });
 }
 
-// 12. opening: a dark corridor lined with the work. On load the camera dollies in and the panels settle on the walls;
-// scrolling flies down the corridor, the headline blurs away and the reel grows from a card to the full screen.
+// 12. opening: a dark corridor lined with the work. On load the camera dollies in and the panels settle on the walls.
+// Scrolling flies down the corridor: the headline blurs away and the seven films come in one after another, left,
+// right, left, out of the walls to the middle and past the camera; the last one grows to the full screen.
 {
-  const open = document.querySelector('[data-open]');
-  const stageO = open.querySelector('.open-stage');
-  const room = open.querySelector('[data-room]');
-  const tilt = open.querySelector('.open-tilt');
-  const copy = open.querySelector('.open-copy');
-  const scrollHint = open.querySelector('.open-scroll');
-  const card = open.querySelector('.open-card');
-  const cap = open.querySelector('.open-cap');
-  const ov = open.querySelector('[data-open-video]');
+  const openEl = document.querySelector('[data-open]');
+  const stageO = openEl.querySelector('.open-stage');
+  const room = openEl.querySelector('[data-room]');
+  const tilt = openEl.querySelector('.open-tilt');
+  const copy = openEl.querySelector('.open-copy');
+  const scrollHint = openEl.querySelector('.open-scroll');
+  const filmsBox = openEl.querySelector('[data-open-films]');
+  const cap = openEl.querySelector('.open-cap');
   const bar = document.querySelector('.bar');
   const M = 'assets/media/';
 
@@ -582,7 +582,7 @@ if (fine && !reduced.matches) {
   });
   function layoutRoom() {
     const W = stageO.clientWidth, H = stageO.clientHeight;
-    const D = parseFloat(getComputedStyle(open).getPropertyValue('--D')) || 2400;
+    const D = parseFloat(getComputedStyle(openEl).getPropertyValue('--D')) || 2400;
     for (const { t, w, d, len, a, s } of tiles) {
       const L = len * D, A = s * (w === 'l' || w === 'r' ? H : W), across = a * (w === 'l' || w === 'r' ? H : W), near = d * D;
       if (w === 'l') Object.assign(t.style, { left: near + 'px', top: across + 'px', width: L + 'px', height: A + 'px' });
@@ -594,8 +594,23 @@ if (fine && !reduced.matches) {
   layoutRoom();
   addEventListener('resize', layoutRoom);
 
+  // the seven films, built from the name sheet's reel so titles and lengths live in one place
+  const flights = clipBtns.map((btn, i) => {
+    const id = btn.dataset.clip, img = btn.querySelector('img'), tall = +img.getAttribute('height') > +img.getAttribute('width');
+    const len = btn.dataset.meta.split(' · ')[1] || '';
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'ofilm';
+    el.tabIndex = -1;
+    el.setAttribute('aria-label', `Play ${btn.dataset.title}`);
+    el.innerHTML = `<img src="${M}${id}.jpg" alt="" decoding="async"><video muted loop playsinline preload="none" poster="${M}${id}.jpg"><source src="${M}${id}-loop.mp4" type="video/mp4"></video><span class="of-lab"><span><b>${String(i + 1).padStart(2, '0')}</b>${btn.dataset.title}</span><span>${len}</span></span>`;
+    el.addEventListener('click', () => { const k = films.findIndex(f => f.id === id); if (k >= 0) open(k, el); });
+    filmsBox.append(el);
+    return { el, v: el.querySelector('video'), lab: el.querySelector('.of-lab'), tall, side: i % 2 ? 1 : -1, title: btn.dataset.title };
+  });
+
   // the bar goes dark while the opening fills the screen
-  const barDark = () => bar.classList.toggle('dark', open.getBoundingClientRect().bottom > bar.offsetHeight);
+  const barDark = () => bar.classList.toggle('dark', openEl.getBoundingClientRect().bottom > bar.offsetHeight);
   addEventListener('scroll', barDark, { passive: true });
   barDark();
 
@@ -605,38 +620,63 @@ if (fine && !reduced.matches) {
   if (!reduced.matches) {
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const ease = t => t * t * (3 - 2 * t);
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+    const N = flights.length;
+    // when each film sits in the middle (as a share of the scroll through the block), and how long the flights take
+    const at = i => 0.13 + i * 0.1, IN = 0.12, OUT = 0.085, GROW = [at(N - 1) + 0.04, at(N - 1) + 0.15];
+    const setPlay = (v, on) => { if (on) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); };
     let pending = false;
     function openScene() {
       pending = false;
-      const r = open.getBoundingClientRect(), vh = innerHeight, W = stageO.clientWidth, H = stageO.clientHeight;
-      if (r.bottom < 0 || r.top > vh) { if (!ov.paused) ov.pause(); return; }
+      const r = openEl.getBoundingClientRect(), vh = innerHeight, W = stageO.clientWidth, H = stageO.clientHeight;
+      if (r.bottom < 0 || r.top > vh) { flights.forEach(f => setPlay(f.v, false)); return; }
       const p = clamp(-r.top / Math.max(1, r.height - vh));
-      room.style.transform = `translateZ(${(ease(clamp(p / 0.78)) * (W < 760 ? 1100 : 1500)).toFixed(1)}px)`;
-      const t1 = clamp(p / 0.26);
+      room.style.transform = `translateZ(${(ease(clamp(p / 0.9)) * (W < 760 ? 1100 : 1500)).toFixed(1)}px)`;
+      const t1 = clamp(p / 0.12);
       copy.style.opacity = (1 - t1).toFixed(3);
       copy.style.filter = t1 > 0 ? `blur(${(t1 * 14).toFixed(1)}px)` : '';
       copy.style.scale = (1 + t1 * 0.22).toFixed(3);
       copy.querySelector('.open-cta').style.pointerEvents = t1 > 0.4 ? 'none' : '';
       scrollHint.style.opacity = clamp(1 - p * 10).toFixed(3);
-      const w0 = Math.min(520, W * 0.66), h0 = w0 * 9 / 16;
-      const e = ease(clamp((p - 0.2) / 0.5));
-      const cw = w0 + (W - w0) * e, ch = h0 + (H - h0) * e;
-      const seen = clamp((p - 0.12) / 0.1);
-      card.style.clipPath = seen <= 0 ? 'inset(50% 50% round 18px)'
-        : `inset(${((H - ch * (0.6 + 0.4 * seen)) / 2).toFixed(1)}px ${((W - cw * (0.6 + 0.4 * seen)) / 2).toFixed(1)}px round ${(18 * (1 - e)).toFixed(1)}px)`;
-      card.style.opacity = seen.toFixed(3);
-      cap.style.opacity = clamp((p - 0.72) / 0.1).toFixed(3);
-      if (p > 0.08) { if (ov.paused) ov.play().catch(() => {}); } else if (!ov.paused) ov.pause();
+
+      // card size in the middle: 16:9 films are wide, the two vertical ads stand tall
+      const cw = Math.min(600, W * (W < 760 ? 0.8 : 0.46)), ch = cw * 9 / 16;
+      const tw = Math.min(ch * 1.5 * 9 / 16, W * 0.5), th = tw * 16 / 9;
+      flights.forEach((f, i) => {
+        const c = at(i), last = i === N - 1;
+        const ein = easeOut(clamp((p - (c - IN)) / IN));                  // 0 on the wall → 1 in the middle
+        const eout = last ? 0 : ease(clamp((p - (c + 0.03)) / OUT));    // 0 in the middle → 1 past the camera
+        const grow = last ? ease(clamp((p - GROW[0]) / (GROW[1] - GROW[0]))) : 0;
+        const w0 = f.tall ? tw : cw, h0 = f.tall ? th : ch;
+        const w = w0 + (W - w0) * grow, h = h0 + (H - h0) * grow;
+        const k = 1 - ein;
+        const x = f.side * k * W * 0.8, z = -k * 700 + eout * 520, ry = -f.side * k * 58, y = -k * H * 0.04;
+        const op = ein <= 0 ? 0 : Math.min(1, ein * 2.2) * Math.pow(1 - eout, 2.4);
+        Object.assign(f.el.style, {
+          width: w.toFixed(1) + 'px', height: h.toFixed(1) + 'px',
+          marginLeft: (-w / 2).toFixed(1) + 'px', marginTop: (-h / 2).toFixed(1) + 'px',
+          borderRadius: (16 * (1 - grow)).toFixed(1) + 'px',
+          transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`,
+          opacity: op.toFixed(3), zIndex: String(10 + Math.round(eout * 10) + i),
+        });
+        f.lab.style.opacity = grow > 0.2 ? '0' : '';
+        const live = op > 0.02;
+        setPlay(f.v, live);
+        const mid = ein > 0.9 && eout < 0.3;
+        f.el.style.pointerEvents = mid ? 'auto' : 'none';
+        f.el.tabIndex = mid ? 0 : -1;
+      });
+      cap.style.opacity = clamp((p - (GROW[1] - 0.03)) / 0.05).toFixed(3);
     }
     addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(openScene); } }, { passive: true });
     addEventListener('resize', openScene);
     openScene();
 
-    // Watch the reel: glide down to where the reel fills the screen
-    open.querySelector('[data-open-go]').addEventListener('click', ev => {
+    // Watch the reel: glide down to where the first film sits in the middle
+    openEl.querySelector('[data-open-go]').addEventListener('click', ev => {
       ev.preventDefault();
-      const top = open.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: top + (open.offsetHeight - innerHeight) * 0.8, behavior: 'smooth' });
+      const top = openEl.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + (openEl.offsetHeight - innerHeight) * (at(0) + 0.02), behavior: 'smooth' });
     });
 
     // the corridor turns a little toward the cursor
@@ -647,7 +687,7 @@ if (fine && !reduced.matches) {
         tilt.style.transform = `rotateX(${(-cy * 3).toFixed(3)}deg) rotateY(${(cx * 5).toFixed(3)}deg)`;
         raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(step) : 0;
       };
-      open.addEventListener('pointermove', ev => {
+      openEl.addEventListener('pointermove', ev => {
         tx = ev.clientX / innerWidth - 0.5; ty = ev.clientY / innerHeight - 0.5;
         if (!raf) raf = requestAnimationFrame(step);
       });

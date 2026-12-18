@@ -49,8 +49,10 @@ script in `<head>` adds (before first paint) unless `prefers-reduced-motion` is 
 
 - **Opening** (section 12): a dark corridor whose walls carry stills of the seven films and small panels of the work
   (an eval rubric, the agent's run log, a reward curve, the AOI result, a timeline). On load the camera dollies in and
-  the panels settle onto the walls. Scrolling through the 330vh block flies down the corridor, blurs the headline away
-  and grows `assets/media/reel-intro.mp4` (14 s, silent, two seconds of each loop) from a card to the full screen.
+  the panels settle onto the walls. Scrolling through the 520vh block flies down the corridor and blurs the headline
+  away while the seven films come in one at a time, left, right, left, out of the walls to the middle and on past
+  the camera (each plays its `-loop.mp4` only while on screen, and a click in the middle opens the player). The
+  last one grows to the full screen.
   The bar goes dark while it is on screen, and the corridor turns a little toward the cursor.
 - **Name sheet:** once it comes into view, the name rises out of its slot, the ruler ticks in and the reel unspools.
 - **Reveals:** text rises, titles come out of a slot, rows slide in, prints paste on, bars fill and numbers count up.
