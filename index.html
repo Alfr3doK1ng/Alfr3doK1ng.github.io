@@ -144,6 +144,11 @@
   </div>
 </section>
 
+<!-- ========== TICKER: what shipped, driven by the scroll ========== -->
+<div class="ticker" data-ticker aria-hidden="true">
+  <div class="ticker-track"><span>Ads Director <i>✱</i> Evals <i>✱</i> Director <i>✱</i> Smart Shot <i>✱</i> Music Video <i>✱</i> Lyric Video <i>✱</i> Visualizer <i>✱</i> VFX <i>✱</i> Viral Presets <i>✱</i> </span></div>
+</div>
+
 <!-- ========== INDEX: SHIPPED ========== -->
 <section class="poster p-shipped" id="shipped" aria-labelledby="shipped-h">
   <div class="sheet-head"><span>Index</span><span>Shipped at OpenArt</span><span>Most important first</span></div>
@@ -168,6 +173,22 @@
     <img src="assets/media/vfx-after.jpg" alt="" width="360" height="360">
   </figure>
 </section>
+
+<!-- ========== ZOOM: fly through the word into the films ========== -->
+<div class="zoom" data-zoom aria-hidden="true">
+  <div class="zoom-pin">
+    <video data-loop muted loop playsinline preload="none" poster="assets/media/drivers-license.jpg"><source src="assets/media/drivers-license-loop.mp4" type="video/mp4"></video>
+    <svg class="zoom-word" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet">
+      <defs><mask id="zoom-cut" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000">
+        <rect x="-20000" y="-20000" width="40000" height="40000" fill="#fff"/>
+        <text x="500" y="200" text-anchor="middle" dominant-baseline="central" textLength="940" lengthAdjust="spacingAndGlyphs" fill="#000">FILMS</text>
+      </mask></defs>
+      <rect class="zoom-paper" x="-20000" y="-20000" width="40000" height="40000" mask="url(#zoom-cut)"/>
+      <text class="zoom-stroke" x="500" y="200" text-anchor="middle" dominant-baseline="central" textLength="940" lengthAdjust="spacingAndGlyphs">FILMS</text>
+    </svg>
+    <p class="zoom-cap"><span>Seven films</span><span>Scroll to step inside</span></p>
+  </div>
+</div>
 
 <!-- ========== FILMS ========== -->
 <section class="poster p-films" id="films" aria-labelledby="films-h">

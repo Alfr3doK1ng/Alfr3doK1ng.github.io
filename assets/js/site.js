@@ -345,3 +345,201 @@ if (fine && !reduced.matches) {
     toastTimer = setTimeout(() => toast.classList.remove('on'), 2200);
   });
 }
+
+/* ---------- 9. parallax: each layer of the poster scrolls at its own speed ---------- */
+// k < 0 drifts behind (slower than the page), k > 0 floats in front (faster). Phones get half the depth.
+if (!reduced.matches) {
+  const depths = [
+    ['.hero-v', -0.5],
+    ['.pw > .fitbox, .films-title .fitbox', -0.22], ['.mid-title', -0.1],
+    ['.intro-print', 0.14], ['.vfx-print', 0.1], ['.vfx-after', 0.26], ['.big-entry .fig', 0.16], ['.stats', 0.08],
+    ['.f1', -0.07], ['.f2', 0.13], ['.f3', 0.05], ['.f4', -0.09], ['.f5', 0.18], ['.f6', -0.05], ['.f7', 0.11],
+  ];
+  const layers = [];
+  for (const [sel, k] of depths) document.querySelectorAll(sel).forEach(el => layers.push({ el, k, c: 0, h: 0, a: 0 }));
+  // where each layer sits on the page, ignoring transforms; a layer on the first screen is anchored where it starts
+  function place() {
+    const vh = innerHeight;
+    for (const L of layers) {
+      let top = 0, n = L.el;
+      while (n) { top += n.offsetTop; n = n.offsetParent; }
+      L.h = L.el.offsetHeight;
+      L.c = top + L.h / 2;
+      L.a = L.c < vh ? L.c : vh / 2;
+    }
+    drift();
+  }
+  let drifting = false;
+  function drift() {
+    drifting = false;
+    const vh = innerHeight, y = scrollY, s = innerWidth < 760 ? 0.5 : 1;
+    for (const L of layers) {
+      const off = L.c - y - L.a;
+      if (Math.abs(L.c - y - vh / 2) > vh + L.h) continue; // far off screen
+      L.el.style.translate = `0 ${(off * L.k * s).toFixed(1)}px`;
+    }
+  }
+  addEventListener('scroll', () => { if (!drifting) { drifting = true; requestAnimationFrame(drift); } }, { passive: true });
+  let placeTimer;
+  addEventListener('resize', () => { clearTimeout(placeTimer); placeTimer = setTimeout(place, 120); });
+  document.fonts?.ready.then(place);
+  addEventListener('load', place);
+  place();
+}
+
+/* ---------- 10. scroll scenes ---------- */
+if (!reduced.matches) {
+  // progress of an element: 0 when its top reaches `start` (fraction of the viewport), 1 when its bottom reaches `end`
+  const prog = (el, start, end) => {
+    const r = el.getBoundingClientRect(), vh = innerHeight;
+    return Math.min(1, Math.max(0, (vh * start - r.top) / (r.height + vh * (start - end))));
+  };
+
+  // 10a. the statement darkens word by word as you read down it; the key words turn red
+  const intro = document.querySelector('.intro-text');
+  const KEY = /^(agents|film|ad|evals|RL|quant)$/i;
+  const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  intro.innerHTML = intro.textContent.split(/(\s+)/).map(t => /^\s*$/.test(t) ? t
+    : `<span class="w${KEY.test(t.replace(/[^\w]/g, '')) ? ' key' : ''}">${esc(t)}</span>`).join('');
+  const words = [...intro.querySelectorAll('.w')];
+
+  // 10b. the hero name splits apart as you leave it: HANZHE slides out right, LONG slides under ALFRED; the statement fades
+  const n1 = hero.querySelector('.n1'), n2 = hero.querySelector('.n2'), heroStatement = hero.querySelector('.hero-statement');
+
+  // 10c. the agent's six steps light up as the scroll passes them, with a playhead along the top rule
+  const steps = document.querySelector('.steps');
+  const stepItems = [...steps.querySelectorAll('li')];
+
+  // 10d. zoom: the word FILMS has the reel inside its letters; scrolling flies you through the I
+  const zoom = document.querySelector('[data-zoom]');
+  const zsvg = zoom.querySelector('.zoom-word'), zvid = zoom.querySelector('video'), zcap = zoom.querySelector('.zoom-cap');
+  const zstroke = zoom.querySelector('.zoom-stroke');
+  function zoomOrigin() {
+    let cx = 500, cy = 200;
+    try { const e = zstroke.getExtentOfChar(1); cx = e.x + e.width / 2; cy = e.y + e.height / 2; } catch (_) {}
+    const w = zsvg.clientWidth, h = zsvg.clientHeight, k = Math.min(w / 1000, h / 400);
+    zsvg.style.transformOrigin = `${((w - 1000 * k) / 2 + cx * k).toFixed(1)}px ${((h - 400 * k) / 2 + cy * k).toFixed(1)}px`;
+  }
+  zoomOrigin();
+  document.fonts?.ready.then(zoomOrigin);
+  addEventListener('resize', zoomOrigin);
+
+  // 10e. a timecode in the bar: how far into the reel you have scrolled, with a recording light
+  const tcEl = document.createElement('span');
+  tcEl.className = 'bar-tc';
+  tcEl.setAttribute('aria-hidden', 'true');
+  tcEl.innerHTML = '<i></i><b>00:00:00:00</b>';
+  document.querySelector('.bar-id').after(tcEl);
+  const tcText = tcEl.querySelector('b');
+  const tc4 = s => { const f = Math.floor((s % 1) * 24); s = Math.floor(s); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60, f].map(n => String(n).padStart(2, '0')).join(':'); };
+
+  let sceneQueued = false;
+  function scenes() {
+    sceneQueued = false;
+    const y = scrollY, vh = innerHeight;
+    // a
+    const pa = prog(intro, 0.85, 0.5), lit = Math.round(pa * words.length);
+    words.forEach((w, i) => w.classList.toggle('lit', i < lit));
+    // b
+    if (y < vh * 1.2) {
+      const dx = Math.min(y, vh) * 0.28;
+      n1.style.translate = `${dx.toFixed(1)}px 0`;
+      n2.style.translate = `${(-dx).toFixed(1)}px 0`;
+      heroStatement.style.opacity = Math.max(0, 1 - y / (vh * 0.45)).toFixed(3);
+    }
+    // c
+    const pc = prog(steps, 0.8, 0.42);
+    steps.style.setProperty('--sp', pc.toFixed(3));
+    const on = Math.min(6, Math.floor(pc * 6.001));
+    stepItems.forEach((li, i) => { li.classList.toggle('lit', i < on); li.classList.toggle('now', i === on - 1 && pc < 1); });
+    // d
+    const zr = zoom.getBoundingClientRect();
+    const pz = Math.min(1, Math.max(0, -zr.top / Math.max(1, zr.height - vh)));
+    if (zr.bottom > 0 && zr.top < vh) {
+      const t = Math.min(1, Math.max(0, (pz - 0.12) / 0.74));
+      zsvg.style.transform = `scale(${Math.pow(90, t * t).toFixed(3)})`;
+      zstroke.style.opacity = (1 - t * 2.2).toFixed(3);
+      zcap.style.opacity = (1 - pz * 7).toFixed(3);
+      zvid.style.opacity = (1 - Math.max(0, (pz - 0.86) / 0.12)).toFixed(3);
+    }
+    // e
+    const frac = y / Math.max(1, document.documentElement.scrollHeight - vh);
+    tcText.textContent = tc4(frac * totalSec);
+  }
+  addEventListener('scroll', () => { if (!sceneQueued) { sceneQueued = true; requestAnimationFrame(scenes); } }, { passive: true });
+  addEventListener('resize', scenes);
+  scenes();
+
+  // 10f. ticker: drifts on its own, speeds up with the scroll and turns around when you scroll back up
+  const ticker = document.querySelector('[data-ticker]');
+  const track = ticker.querySelector('.ticker-track');
+  const unit = track.firstElementChild;
+  for (let i = 0; i < 3; i++) track.append(unit.cloneNode(true));
+  let tx = 0, dir = 1, lastTY = scrollY, tickerOn = false, tickerRaf = 0;
+  function tickerTick() {
+    const dy = scrollY - lastTY;
+    lastTY = scrollY;
+    if (dy) dir = dy > 0 ? 1 : -1;
+    tx -= dir * (1.1 + Math.min(40, Math.abs(dy)) * 0.6);
+    const w = unit.offsetWidth;
+    if (w) { tx %= w; if (tx > 0) tx -= w; }
+    track.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
+    tickerRaf = tickerOn ? requestAnimationFrame(tickerTick) : 0;
+  }
+  new IntersectionObserver(([e]) => {
+    tickerOn = e.isIntersecting;
+    if (tickerOn && !tickerRaf) { lastTY = scrollY; tickerRaf = requestAnimationFrame(tickerTick); }
+  }).observe(ticker);
+}
+
+/* ---------- 11. the prints are loose on the wall: drag them around (mouse) ---------- */
+if (fine && !reduced.matches) {
+  root.classList.add('drag-ok');
+  const prints = [...document.querySelectorAll('.film')];
+  const note = document.querySelector('.films-note');
+  note.insertAdjacentHTML('beforeend', ' <span class="drag-hint">The prints are loose: drag them around.</span> <button type="button" class="tidy" hidden>Put them back</button>');
+  const tidy = note.querySelector('.tidy');
+  let order = [...prints], suppress = false;
+  const restack = () => order.forEach((c, i) => { c.style.zIndex = 4 + i; });
+  document.addEventListener('click', e => { if (suppress) { e.preventDefault(); e.stopPropagation(); suppress = false; } }, true);
+  prints.forEach(card => {
+    card.setAttribute('draggable', 'false');
+    card.querySelectorAll('img, video').forEach(m => m.setAttribute('draggable', 'false'));
+    card.addEventListener('dragstart', e => e.preventDefault());
+    card.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      const sx = e.clientX, sy = e.clientY;
+      const bx = parseFloat(card.style.left) || 0, by = parseFloat(card.style.top) || 0;
+      let moving = false;
+      const move = ev => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moving) {
+          if (Math.hypot(dx, dy) < 6) return;
+          moving = true;
+          card.classList.add('dragging');
+          order = order.filter(c => c !== card).concat(card);
+          restack();
+        }
+        card.style.left = (bx + dx) + 'px';
+        card.style.top = (by + dy) + 'px';
+      };
+      const up = () => {
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', up);
+        if (!moving) return;
+        card.classList.remove('dragging');
+        suppress = true;
+        setTimeout(() => { suppress = false; }, 80);
+        tidy.hidden = false;
+      };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+    });
+  });
+  tidy.addEventListener('click', () => {
+    root.classList.add('tidying');
+    prints.forEach(c => { c.style.left = ''; c.style.top = ''; });
+    tidy.hidden = true;
+    setTimeout(() => root.classList.remove('tidying'), 800);
+  });
+}

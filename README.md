@@ -44,5 +44,26 @@ Only finished, released work goes on the site: nothing still in research or test
 
 ## Motion
 
-`prefers-reduced-motion` turns off the scroll wipe, the loops and the reel's background preview. Each print and each
-clip still opens the player.
+All of it lives in `assets/js/site.js` (sections 6–11) and turns on only when the root has `.motion`, which JS adds
+unless `prefers-reduced-motion` is set.
+
+- **On load:** the name rises out of its slot, the ruler ticks in and the reel unspools.
+- **Reveals:** text rises, titles come out of a slot, rows slide in, prints paste on, bars fill and numbers count up.
+  A sweep when scrolling settles catches anything a fast fling skipped.
+- **Parallax** (section 9): each layer has a depth `k`. Negative values drift behind the page, positive values float
+  in front, and phones get half the depth.
+- **Scenes** (section 10):
+  - the name splits as you leave the hero;
+  - the statement darkens word by word;
+  - the agent's six steps light up under a playhead;
+  - a ticker band follows the scroll;
+  - the zoom block flies through the I of FILMS, which has the drivers license loop inside its letters;
+  - a timecode in the bar maps scroll position onto the reel's total runtime.
+- **Mouse only:**
+  - prints tilt with a sheen and can be dragged, and "Put them back" resets them;
+  - a cursor tag says what a click does;
+  - the hero ruler marks the column under the cursor;
+  - `G` shows the grid.
+
+`prefers-reduced-motion` turns all of that off, along with the scroll wipe, the loops and the reel's background
+preview. Every print and every clip still opens the player.

@@ -506,10 +506,6 @@ figcaption span { color: var(--red); margin-right: 8px; }
 @keyframes rv-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes rv-grow { from { width: 0; } }
 @keyframes rv-growx { from { scale: 0 1; } }
-@keyframes step-run {
-  0%, 100% { color: transparent; -webkit-text-stroke-color: var(--paper); }
-  20%, 55% { color: var(--red); -webkit-text-stroke-color: var(--red); translate: 0 -10px; }
-}
 .motion .rv:not(.in):not(.rv-run) { opacity: 0; }
 .motion .rv-rise.in { animation: rv-rise .9s var(--d, 0s) cubic-bezier(.2, .8, .2, 1) backwards; }
 .motion .rv-mask.in { animation: rv-mask 1s var(--d, 0s) cubic-bezier(.2, .8, .2, 1) backwards; }
@@ -525,8 +521,13 @@ figcaption span { color: var(--red); margin-right: 8px; }
 .motion .echo-diagram.in > span:first-child { animation: rv-fade .4s backwards; }
 .motion .echo-diagram.in > i { transform-origin: 0 50%; animation: rv-growx .7s .3s cubic-bezier(.6, 0, .2, 1) backwards; }
 .motion .echo-diagram.in > span:last-child { animation: rv-rise .5s .9s backwards; }
-/* the agent's six steps run in order, like the pipeline they describe */
-.motion .steps.in li span { animation: step-run 1.2s calc(.5s + var(--i) * .3s) cubic-bezier(.2, .8, .2, 1); }
+/* the agent's six steps light up as the scroll passes them (JS sets --sp, .lit, .now) */
+.steps { position: relative; }
+.motion .steps::after { content: ""; position: absolute; left: 0; top: -2px; height: 2px; width: calc(var(--sp, 0) * 100%); background: var(--red); }
+.motion .steps li span { transition: color .35s, -webkit-text-stroke-color .35s, translate .45s cubic-bezier(.2, .8, .2, 1); }
+.motion .steps li.lit span { color: var(--red); -webkit-text-stroke-color: var(--red); }
+.motion .steps li.now span { translate: 0 -12px; }
+.motion .steps li:not(.lit) { color: rgba(242, 240, 234, .45); }
 
 /* hero: the name rises out of its slot, the ruler ticks in, the reel unspools */
 .motion .hero .ruler span { animation: rv-fade .5s calc(var(--i) * 45ms) backwards; }
@@ -587,6 +588,57 @@ figcaption span { color: var(--red); margin-right: 8px; }
 }
 .grid-toast.on { opacity: 1; translate: -50% 0; }
 .foot kbd { font: inherit; padding: 0 4px; border: 1px solid currentColor; }
+
+/* ---------- scroll scenes ---------- */
+/* statement: read it in */
+.motion .intro-text .w { color: rgba(11, 11, 11, .16); transition: color .3s; }
+.motion .intro-text .w.lit { color: var(--ink); }
+.motion .intro-text .w.key.lit { color: var(--red); }
+
+/* ticker band between the agent and what shipped */
+.ticker { overflow: hidden; background: var(--red); color: var(--ink); border-bottom: 1px solid var(--ink); padding: clamp(10px, 1.4vw, 20px) 0 clamp(6px, 1vw, 14px); }
+.ticker-track { display: flex; width: max-content; will-change: transform; }
+.ticker-track span { flex: none; white-space: nowrap; padding-right: .3em; font: 900 clamp(52px, 8vw, 132px)/.8 var(--disp); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.01em; }
+.ticker-track i { font-style: normal; color: var(--paper); padding: 0 .12em; }
+
+/* zoom: through the I of FILMS */
+.zoom { display: none; }
+.motion .zoom { display: block; position: relative; height: 260vh; background: var(--paper); border-bottom: 1px solid var(--ink); }
+.zoom-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--paper); }
+.zoom-pin video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.zoom-word { position: absolute; inset: var(--bar) 0 0; width: 100%; height: calc(100% - var(--bar)); overflow: visible; will-change: transform; }
+.zoom-word text { font-family: var(--disp); font-weight: 900; font-stretch: 62%; font-size: 330px; letter-spacing: -.01em; }
+.zoom-paper { fill: var(--paper); }
+.zoom-stroke { fill: none; stroke: var(--red); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.zoom-cap { position: absolute; left: var(--m); right: var(--m); bottom: clamp(18px, 3vw, 40px); display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.zoom-cap span:last-child::after { content: " ↓"; color: var(--red); }
+
+/* bar timecode with a recording light */
+.bar-tc { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; margin-left: clamp(12px, 2vw, 28px); font-variant-numeric: tabular-nums; color: var(--grey); }
+.bar-tc b { font-weight: 500; }
+.bar-tc i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: rec 1.4s steps(2, jump-none) infinite; }
+@keyframes rec { 50% { opacity: .12; } }
+@media (max-width: 760px) { .bar-tc { display: none; } }
+
+/* prints are taped to the wall */
+.film::before, .print::before {
+  content: ""; position: absolute; z-index: 4; top: -12px; left: 50%; width: clamp(56px, 5.5vw, 92px); height: 22px;
+  translate: -50% 0; rotate: -4deg; pointer-events: none;
+  background: rgba(236, 233, 222, .8); box-shadow: 0 0 0 1px rgba(11, 11, 11, .07), 0 2px 4px rgba(11, 11, 11, .08);
+}
+.film:nth-of-type(even)::before, .vfx-print::before { rotate: 5deg; left: 38%; }
+.f5::before, .f6::before { top: -10px; left: 64%; rotate: -8deg; }
+
+/* drag the prints */
+.drag-ok .film { cursor: grab; }
+.drag-ok .film.dragging { cursor: grabbing; }
+.film.dragging .frame { box-shadow: 0 0 0 1px var(--ink), 0 34px 60px -24px rgba(11, 11, 11, .55); }
+.film.dragging { scale: 1.025; transition: scale .2s; }
+.tidying .film { transition: left .7s cubic-bezier(.2, .8, .2, 1), top .7s cubic-bezier(.2, .8, .2, 1); }
+.drag-hint { color: var(--red); }
+.films-note { position: relative; z-index: 5; }
+.tidy { margin-left: 6px; padding: 3px 7px 2px; border: 1px solid var(--ink); background: var(--paper); font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+.tidy:hover { background: var(--ink); color: var(--paper); }
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
